@@ -51,7 +51,7 @@ aside summary::-webkit-details-marker{display:none}
 }
 @media print{header,aside,#bar{display:none}.wrap{display:block}}
 .doors{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0}.door{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}.door summary{cursor:pointer;font-weight:800;color:var(--pine2);font-size:1.08em}body.dark .door summary{color:var(--gold2)}.door p{margin:.6em 0}.door .actline{border-top:1px dashed var(--line);padding-top:8px}.choices{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.choices a{border:1px solid var(--gold);border-radius:999px;padding:6px 14px;color:var(--ink);text-decoration:none;background:var(--card)}textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;padding:12px}.mirror-result{font-weight:800;color:var(--pine2)}body.dark .mirror-result{color:var(--gold2)}
-@media(max-width:820px){.doors{grid-template-columns:1fr}}.cover{text-align:center;background:linear-gradient(160deg,var(--card),var(--paper));border:1px solid var(--line);border-radius:26px;padding:42px 24px;margin-bottom:36px}article{font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",Georgia,serif}article p,article li{line-height:2.05}h1,h2,h3,summary,button,.kicker{font-family:"Segoe UI",Tahoma,Arial,sans-serif}</style></head>
+@media(max-width:820px){.doors{grid-template-columns:1fr}}.cover{text-align:center;background:linear-gradient(160deg,var(--card),var(--paper));border:1px solid var(--line);border-radius:26px;padding:42px 24px;margin-bottom:36px}article{font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",Georgia,serif}article p,article li{line-height:2.05}h1,h2,h3,summary,button,.kicker{font-family:"Segoe UI",Tahoma,Arial,sans-serif}.shock{border-inline-start:5px solid var(--pine2);background:var(--card);border-radius:16px;padding:16px 20px;margin:24px 0;font-weight:700}.binary{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:22px 0}.binary p{margin:.4em 0}.binary .opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.binary button{padding:10px 18px}.binary button[aria-pressed="true"]{background:var(--pine);color:#f7f3ea;border-color:var(--pine)}.binary-result{color:var(--pine2);font-weight:800}body.dark .binary-result{color:var(--gold2)}.triple{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.triple div{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--paper)}.triple b{color:var(--gold)}@media(max-width:820px){.triple{grid-template-columns:1fr}.binary button{flex:1 1 100%}}</style></head>
 <body>
 <div id="bar"><i id="fill"></i></div>
 <header><nav class="nav"><a class="brand" href="/books">واحة</a>
@@ -120,15 +120,18 @@ aside summary::-webkit-details-marker{display:none}
 
 <p class="kicker">المقدمة</p>
 <h1 id="intro">أصعب ما في الحياة<br>أن تتعب في الاتجاه الخطأ</h1>
-<p class="lead">قد تملك الوقت والذكاء والفرص، ومع ذلك تشعر أن شيئًا أساسيًا ينقصك: أن أيامك تمضي أسرع من فهمك لها، وأن الأسئلة الكبيرة تعود إليك كلما ظننت أنك تجاوزتها.</p>
-<p>تخيّل رجلًا يعود إلى بيته آخر النهار، جسده حاضر وقلبه غائب. عملَ كثيرًا، وكسبَ شيئًا، لكنه لا يعرف: هل اقترب من الحياة التي يريدها، أم ابتعد عنها خطوة أخرى؟ وتخيّل شابًا ينظر إلى راتبه أول الشهر بفرح، وآخر الشهر بحيرة: أين ذهب؟ ولماذا لا يبقى منه ما يبني مستقبله؟ وتخيّل إنسانًا يقول «نعم» لكل طلب، حتى صار يومه ملكًا للجميع إلا نفسه.</p>
-<p>هذه ليست قصصًا عن غيرك. في كل مشهد منها مرآة صغيرة. فالكتاب الذي لا يلامس مشاعرك لن يغيّرك، والكتاب الذي يحرّك مشاعرك ثم يتركك بلا إدراك وعمل قد أبكاك ولم ينفعك. لذلك نمشي من مشهد يرى فيه القارئ نفسه، إلى إدراك يبقى معه، ثم قرار أو عادة أو عمل صغير يغيّر يومه فعلًا.</p>
+<p class="lead">فتحت هاتفك قبل قليل. هل تعرف لماذا؟ بعد عشر دقائق أغلقته، ولم يحدث شيء كبير. وهذه هي المفارقة الصغيرة التي يبدأ منها هذا الكتاب: لم يسرق أحد يومك دفعة واحدة؛ دقائق صغيرة اختارت عنك، ثم تكررت حتى صارت عادة، والعادة إذا تكررت صارت حياة.</p>
+<div class="binary" data-key="phone"><p><strong>أيهما أقرب إليك الآن؟</strong></p><div class="opts"><button type="button" data-result="جميل: حين تعرف سببك، يبقى الهاتف أداة في يدك. جرّب أن تسمّي السبب قبل كل فتح، وسترى كم مرة يتغير قرارك.">فتحته لسبب واضح</button><button type="button" data-result="لست وحدك، ولا نتهمك. المهم أنك لاحظت الآن؛ والملاحظة أول عودة القرار إليك.">وجدت نفسي داخله</button></div><p class="binary-result" aria-live="polite">اختر الأقرب، بلا درجة وبلا واجب.</p></div>
+<p class="shock">الهاتف ليس عدوك، وأنت لست المشكلة. السؤال الأهدأ والأعمق: من اختار هذه الدقائق؟ أنت، أم عادة، أم تنبيه، أم خوف من أن يفوتك شيء؟</p>
+<div class="callout"><strong>تمرين دقيقتين، لا أكثر:</strong> ضع الهاتف مقلوبًا، وسمِّ بصوت خافت أهم شيء تريد أن يحدث في يومك. ثم اختر قرارًا واحدًا تنفذه خلال 24 ساعة: ساعة بلا هاتف مع أهلك، أو إلغاء اشتراك لا تستخدمه، أو رسالة اعتذار، أو عشر دقائق مشي. إن لم تفعل، لا بأس؛ لكن لاحظ ما الذي اختار عنك.</div>
+<p>من هذه الدقائق الصغيرة تتسع الصورة: رجل يعود إلى بيته جسده حاضر وقلبه غائب، وشاب ينظر إلى راتبه أول الشهر بفرح وآخره بحيرة، وإنسان يقول «نعم» لكل طلب حتى يصير يومه للجميع إلا نفسه. ليست مآسي بعيدة؛ مواقف تتكرر في بيوت ومدن ولغات مختلفة، وفي كل موقف مرآة صغيرة.</p>
+<p>الكتاب الذي لا يلامس مشاعرك لن يغيّرك، والكتاب الذي يحرّك مشاعرك ثم يتركك بلا عمل قد أبكاك ولم ينفعك. لذلك نمشي من موقف ترى فيه نفسك، إلى بصيرة تغيّر حكمك، ثم عمل صغير خلال 24 ساعة. لا واجب مدرسي، ولا حماس يزول؛ تجربة قصيرة تقيسها بنفسك.</p>
 <p class="q">من أنا؟ ولماذا أعيش؟<br>كيف يطمئن قلبي؟ وكيف أكسب دون أن أخسر نفسي؟<br>وكيف أستعد لمستقبل يتغير أسرع مما أتوقع؟</p>
 <p>هذه ليست أسئلة للترف الفكري؛ إنها الأسئلة التي تصنع قراراتك، وتوجّه عمرك، وتحدد الإنسان الذي ستصبحه. هدف هذا الكتاب واضح: <strong>أن يغيّر البشر، نقطة على السطر</strong>؛ لا بأن يقرؤوا ثم يعودوا كما كانوا، بل بأن يخرجوا بإدراك جديد، وحياة أفضل، ومال أفضل بمعنى مال حلال أوضح وأقوى على خدمة حياتهم، وخطوة أصدق. هذا هدف نعمل له ونقيسه، لا نتيجة نضمنها لكل قارئ.</p>
 <div class="callout"><strong>وعدنا الصادق:</strong> لن نعدك بأن حياتك ستتغير لمجرد أنك قرأت، فالكتب لا تعيش بدلًا عنك. ولن ندّعي أن هنا الإجابة النهائية عن كل سؤال. وعدنا أن تجد بصيرة تعينك أن ترى، وخطوة تعينك أن تعمل، وميزانًا يفرّق بين الحكمة والوهم. أما قيمة الكتاب فلا نعلنها نحن؛ <strong>نحن نتعب، والناس تقول</strong> بعد أن تنتفع.</div>
 <h2>لماذا هذا الكتاب مختلف؟</h2>
 <p>عموده الفقري واحد حتى لا يتشتت: <strong>من الغفلة إلى البصيرة والعمل</strong>. كل باب يدخل لأنه يخدم هذا الانتقال، وكل صورة أو تفاعل لا يعمّق الفهم أو يدفع لعمل صادق أو يقرب المعنى من القلب يُحذف.</p>
-<p>وهو مكتوب لقارئ عالمي: إنسانية مشتركة وأمثلة لا تحبس الكتاب في بلد واحد، وبنية تصلح للترجمة لاحقًا دون فقدان روح العربية. لا وعد بالانتشار؛ العمل أولًا، والناس تقول.</p>
+<p>وهو مكتوب من مواقف يعرفها الإنسان أينما كان: هاتف يُفتح بلا سبب، راتب يتسرب، رسالة غاضبة تُرسل آخر الليل، تعب لا يجد صاحبه كلمة له، وقرار مشروع يخاف صاحبه أن يندم عليه. أمثلة قصيرة وجمل واضحة تصلح للترجمة لاحقًا دون فقدان روح العربية، وطموح لا يحبسه بلد واحد. لا وعد بالانتشار؛ العمل أولًا، والناس تقول.</p>
 <p>لأنه لا يبدأ من تخصص ضيق، بل من الإنسان كاملًا. لا يفصل الروح عن الجسد، ولا المال عن الأخلاق، ولا القرار عن الانتباه، ولا المستقبل عن عادة اليوم. يبدأ مما قاله الناس وحكمتهم وتجاربهم، ويتسع بابًا بعد باب، ثم يعرضه على ميزان واضح: <strong>القرآن أولًا، ثم السنة، ثم التاريخ مختبرًا للإنسانية، ثم العلم الموثوق</strong>. فما وافق الحق قُبل، وما خالفه تُرك، وما لم يثبت لم يُقدَّم على أنه يقين.</p>
 <p>وهو ليس كتابًا لمعسكر أو خصومة، ولا وعظًا باردًا من بعيد. هو رفيق طريق: يلامس قلبك دون أن يستغل عاطفتك، ويخاطب عقلك دون أن يجمّده، ويتركك في نهاية كل فصل أمام سؤال يرافقك: <strong>ما الذي سيتغير فيّ من اليوم؟</strong></p>
 <h2>خريطة الحياة التي يمشي عليها الكتاب</h2>
@@ -143,8 +146,9 @@ aside summary::-webkit-details-marker{display:none}
 <div class="layer"><b>المجتمع والأثر</b><p>كيف تنفع الناس بعلمك ومالك ووقتك، وتترك أثرًا يبقى بعدك.</p></div>
 </div>
 <h2>كيف تقرأ هذا الكتاب؟</h2>
-<p>لا تقرأه كما تقرأ خبرًا عابرًا، ولا لتجمع عبارات تعجبك ثم تنساها. ابدأ من سؤالك الأهم الآن، أو اقرأه بالترتيب. قف عند الجملة التي توقظك، واسأل: ما الذي يجب أن يتغير فيّ؟ ثم اختر عملًا واحدًا صغيرًا تبدأ به اليوم. فالحكمة التي لا تتحول إلى عمل تبقى معلومة، والمعلومة وحدها لا تنقذ أحدًا.</p>
-<p>معيارنا في كل فصل واضح: <strong>إدراك يبقى، وقرار أو عادة أو عمل صغير يحسّن الحياة والمال بصدق</strong>. ونقيس الفائدة بالتغيّر والتطبيق، لا بالإعجاب وحده. فإن خرجت بفكرة أوضح وقلب أهدأ وخطوة أصدق، فقد بدأ الكتاب يؤدي عمله. وإن لم يتغير شيء بعد، فاختر موضعًا واحدًا وجرّب عمله أسبوعًا، ثم احكم.</p>
+<p>إن كنت لا تحب الكتب، فهذا الكتاب مصمم لك أولًا: لا تبدأ من الصفحة الأولى، ولا تجمع عبارات تعجبك ثم تنساها. اختر موقفًا واحدًا يشبه يومك، واقرأه في عشر دقائق: غفلة تراها، وبصيرة تغيّر حكمك، وعمل صغير خلال 24 ساعة.</p>
+<div class="binary" data-key="reading"><p><strong>ماذا تريد الآن؟</strong></p><div class="opts"><button type="button" data-result="ابدأ من «اختر موقفك» بعد قليل، واختر بابًا واحدًا فقط. عشر دقائق تكفي لليوم.">أريد خطوة واحدة اليوم</button><button type="button" data-result="اقرأ بالترتيب، وقف عند كل صدمة هادئة واسأل: ما الذي تغيّر في حكمي؟ ثم اختر عملًا واحدًا قبل أن تكمل.">أريد أن أفهم الصورة كلها</button></div><p class="binary-result" aria-live="polite">لا طريق صحيح وآخر خاطئ؛ اختر ما يناسب طاقتك الآن.</p></div>
+<p>معيارنا صارم حتى لا يثقل عليك: <strong>ما لا يغيّر حكمك خلال خمس ثوانٍ من قراءته يُحذف أو يُختصر</strong>. وكل باب يجتاز اختبارًا ثلاثيًا: هل كشف غفلة؟ هل منح بصيرة؟ هل ترك عملًا ممكنًا خلال 24 ساعة؟ فإن لم يفعل، فهو زخرفة لا مكان لها هنا.</p>
 <p class="q">ابدأ من حيث أنت؛<br>فأفضل وقت لتصحيح الاتجاه هو قبل أن يطول الطريق.</p>
 
 <h2 id="method">ميزان الكتاب</h2>
@@ -154,7 +158,7 @@ aside summary::-webkit-details-marker{display:none}
 <div class="layer"><span class="badge exp">تجربة</span><p>ما جرّبه الناس وعاشوه، يُروى كما هو: نفعَ صاحبَه في ظرفه، ولا يتحول وحده إلى قاعدة على الجميع.</p></div>
 <div class="layer"><span class="badge op">رأي</span><p>اجتهاد الكتاب في الفهم والتطبيق، موسومٌ بأنه رأي يقبل الصواب والخطأ والمراجعة.</p></div>
 <div class="layer"><b>قواعد ثابتة</b><p>لا سياسة، ولا ذكر لأشخاص أحياء، ولا مقارنة بين شعوب أو مذاهب، ولا استغلال عاطفي أو مبالغة.</p></div></div>
-<div class="callout"><strong>طريقنا في الفصول:</strong> مشهد إنساني، ثم إدراك، ثم ميزان ومصدر حيث يلزم، ثم قرار أو عادة أو عمل صغير، وسؤال يرافقك بعد إغلاق الصفحة. التطبيقات العملية اقتراحات موسومة برأي الكتاب، تُكيَّف مع ظرف كل قارئ.</div>
+<div class="callout"><strong>طريقنا في الفصول:</strong> موقف متكرر، ثم غفلة وبصيرة وعمل، وميزان ومصدر حيث يلزم. التفاعل اختيارات ثنائية سريعة وتمارين دقيقتين، لا واجب مدرسي ولا درجات. وقاعدتنا التحريرية: ما لا يغيّر حكم القارئ خلال خمس ثوانٍ يُحذف، وكل باب يُختبر بثلاثة أسئلة: أين الغفلة؟ ما البصيرة؟ ما العمل خلال 24 ساعة؟</div>
 <section class="unit" id="history">
 <p class="kicker">ركيزة المصادر</p>
 <h2 style="font-size:2em;margin-top:.2em">التاريخ مختبر الإنسانية</h2>
@@ -172,35 +176,28 @@ aside summary::-webkit-details-marker{display:none}
 
 <section class="unit" id="doors">
 <p class="kicker">تجربة جديدة · لا تحتاج أن تحب الكتب</p>
-<h2 style="font-size:2em;margin-top:.2em">اختر بابك في دقيقة</h2>
-<p class="lead">لا تبدأ من الصفحة الأولى إن لم ترد. ابدأ من وجعك أو سؤالك الآن: مشهد قصير، إدراك يبقى، وعمل واحد اليوم. اضغط الباب ليفتح.</p>
-<figure role="img" aria-label="رسم أصلي لثمانية أبواب مفتوحة على نور واحد">
-<svg viewBox="0 0 640 220" width="100%" aria-hidden="true"><g fill="none" stroke="#c9a45c" stroke-width="3"><path d="M35 190V70a24 24 0 0 1 48 0v120"/><circle cx="73" cy="135" r="3" fill="#f7f3ea"/><path d="M111 190V70a24 24 0 0 1 48 0v120"/><circle cx="149" cy="135" r="3" fill="#f7f3ea"/><path d="M187 190V70a24 24 0 0 1 48 0v120"/><circle cx="225" cy="135" r="3" fill="#f7f3ea"/><path d="M263 190V70a24 24 0 0 1 48 0v120"/><circle cx="301" cy="135" r="3" fill="#f7f3ea"/><path d="M339 190V70a24 24 0 0 1 48 0v120"/><circle cx="377" cy="135" r="3" fill="#f7f3ea"/><path d="M415 190V70a24 24 0 0 1 48 0v120"/><circle cx="453" cy="135" r="3" fill="#f7f3ea"/><path d="M491 190V70a24 24 0 0 1 48 0v120"/><circle cx="529" cy="135" r="3" fill="#f7f3ea"/><path d="M567 190V70a24 24 0 0 1 48 0v120"/><circle cx="605" cy="135" r="3" fill="#f7f3ea"/><path d="M20 190h600" stroke="#f7f3ea"/></g><text x="320" y="212" fill="#f7f3ea" font-size="18" text-anchor="middle" font-family="Tahoma">أبواب كثيرة… وبيت واحد: حياتك</text></svg>
-<figcaption>رسم أصلي: أبواب الحياة لا تُفتح كلها دفعة واحدة؛ ابدأ بالباب الذي يطرقك الآن.</figcaption></figure>
+<h2 style="font-size:2em;margin-top:.2em">اختر موقفك في دقيقة</h2>
+<p class="lead">سبعة مواقف تتكرر في حياة أكثر الناس، لا اثنا عشر بابًا يشتتك. اختر موقفًا واحدًا يشبه يومك الآن؛ كل موقف: غفلة، وبصيرة، وعمل دقيقتين، وقرار خلال 24 ساعة. خريطة الحياة الأوسع باقية في الكتاب، لكن الدخول من موقفك أنت.</p>
 <div class="layers">
-<div class="layer"><b>مسار 10 دقائق</b><p>مشهد واحد، إدراك واحد، قرار واحد. لمن لا يحب الكتب.</p></div>
-<div class="layer"><b>مسار 30 دقيقة</b><p>باب كامل مع مرآة اليوم والتجربة التفاعلية.</p></div>
-<div class="layer"><b>مسار 7 أيام</b><p>اقرأ، طبّق، علّم تقدمك، وراجع ما تغير فعلًا.</p></div>
-<div class="layer"><b>رحلة كل باب</b><p>أرى ← أتوقف ← أفهم ← أختار ← أعمل ← أراجع.</p></div>
+<div class="layer"><b>10 دقائق</b><p>موقف واحد، بصيرة واحدة، قرار واحد.</p></div>
+<div class="layer"><b>تمرين دقيقتين</b><p>تجربة صغيرة الآن، لا واجب ولا درجة.</p></div>
+<div class="layer"><b>قرار خلال 24 ساعة</b><p>عمل واحد تقيس أثره بنفسك.</p></div>
+<div class="layer"><b>اختبار كل موقف</b><p>غفلة ← بصيرة ← عمل. ما لا يجتازه يُحذف.</p></div>
 </div>
-<div class="choices" aria-label="اختر سؤالك">
-<a href="#door-sight">أقرر وأنا مشوش</a><a href="#tired">أنا تعب</a><a href="#time">وقتي يضيع</a><a href="#money">مالي لا يكفيني</a><a href="#door-family">علاقاتي تؤلمني</a><a href="#door-ethics">أريد أخلاقًا أجمل</a>
+<div class="choices" aria-label="اختر موقفك">
+<a href="#door-sight">فتحت هاتفي بلا سبب</a><a href="#door-heart">ضاق صدري وتعبت</a><a href="#door-money">مالي يتسرب</a><a href="#door-word">كلمة أو غضب يؤلمني</a><a href="#door-future">قرار كبير أو وكيل يقرر عني</a><a href="#door-body">أؤجل جسدي</a><a href="#door-fall">سقطت أو تائه</a>
 </div>
 <div class="doors">
-<details class="door" id="door-sight" open><summary>1. باب البصيرة — من لا يرى لا يختار</summary><p><strong>المشهد:</strong> تقول نعم لكل طلب، ثم تسأل آخر الأسبوع: أين ذهب وقتي ومالي؟</p><p><strong>الإدراك:</strong> لم يُسرق قرارك دفعة واحدة؛ سُرق انتباهك قطعة قطعة. الوكيل الجيد يوسّع بصرك ولا يسرق قرارك.</p><p class="actline"><strong>عمل اليوم:</strong> قبل قرار واحد، اكتب كلفته وبديله وأثره بعد سنة.</p></details>
-<details class="door" id="door-heart"><summary>2. باب القلب — إذا ضاق صدرك</summary><p><strong>المشهد:</strong> تحمل تعبك وحدك وتظن أن طلب العون ضعف.</p><p><strong>الإدراك:</strong> الدعاء باب، والصدقة خروج من دائرة النفس، والراحة حق، والعون متبادل.</p><p class="actline"><strong>عمل اليوم:</strong> خطوة واحدة من وحدة «إذا تعبت» الآن.</p></details>
-<details class="door" id="door-body"><summary>3. باب الجسد — بيتك الوحيد</summary><p><strong>المشهد:</strong> تؤجل النوم والحركة حتى يفرض الجسد توقفه عليك.</p><p><strong>الإدراك:</strong> جسدك ليس وسيلة نقل لعقلك؛ هو شرط كل طموح آخر.</p><p class="actline"><strong>عمل اليوم:</strong> عشر دقائق مشي، وموعد نوم تحترمه الليلة. <span class="src">اقتراح الكتاب؛ والحكم الصحي للمختص.</span></p></details>
-<details class="door" id="door-time"><summary>4. باب الوقت — يومك هو حياتك</summary><p><strong>المشهد:</strong> تقول «غدًا أبدأ» حتى تصبح السنوات نسخة من يوم واحد.</p><p><strong>الإدراك:</strong> مستقبلك عادتك اليوم وهي تتكرر.</p><p class="actline"><strong>عمل اليوم:</strong> ساعة محمية لأهم عمل، بلا هاتف.</p></details>
-<details class="door" id="door-money"><summary>5. باب المال — اكسب بصدق</summary><p><strong>المشهد:</strong> تعمل بجد ومالك يتسرب في ضجيج ومظاهر ووعود سريعة.</p><p><strong>الإدراك:</strong> المال الأفضل حلال واضح يكفيك ويحررك، لا رقم يسرق راحتك.</p><p class="actline"><strong>عمل اليوم:</strong> اكتب أين ذهب مالك هذا الأسبوع بصدق.</p></details>
-<details class="door" id="door-family"><summary>6. باب الأسرة — الحضور قبل الهدايا</summary><p><strong>المشهد:</strong> جسدك في البيت وعقلك في الهاتف، ثم تستغرب البعد.</p><p><strong>الإدراك:</strong> أقرب الناس لا يحتاجون نسخة كاملة منك؛ يحتاجون حضورًا صادقًا وحدودًا رحيمة.</p><p class="actline"><strong>عمل اليوم:</strong> عشرون دقيقة بلا هاتف مع من تحب، أو رسالة اعتذار صادقة.</p></details>
-<details class="door" id="door-ethics"><summary>7. باب الأخلاق — ما يراك الله عليه</summary><p><strong>المشهد:</strong> تستطيع أن تكسب بالكذب أو تنتصر بالظلم، ولا يراك أحد.</p><p><strong>الإدراك:</strong> الأخلاق ليست ما تظهره للناس؛ هي ما تختاره حين تستطيع عكسه.</p><div class="verse">﴿وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍ﴾ <span class="src">[القلم: 4]</span><br>﴿ادْفَعْ بِالَّتِي هِيَ أَحْسَنُ …﴾ <span class="src">[فصلت: 34]</span></div><p class="actline"><strong>عمل اليوم:</strong> ردّ الإساءة أو الخطأ بأحسن ما تستطيع، دون أن تظلم نفسك.</p></details>
-<details class="door" id="door-future"><summary>8. باب المستقبل — الإنسان ووكيله</summary><p><strong>المشهد:</strong> العالم يتغير بسرعة، وأنت بين خوف من التقنية وتسليم عقلك لها.</p><p><strong>الإدراك:</strong> لا تخف من الوكيل ولا تعبده؛ اجعله ناقدًا ومفكرًا يوسّع بصرك، وابقَ صاحب القيم والقرار.</p><p class="actline"><strong>عمل اليوم:</strong> اطلب من وكيلك أقوى نقد لفكرتك ونسخة أجرأ ونسخة عملية، ثم قرر أنت.</p></details>
-<details class="door" id="door-anger"><summary>9. باب الغضب — لا تدع الغضب يختار عنك</summary><p><strong>المشهد:</strong> رسالة مستفزة آخر الليل، وردّ قاسٍ تندم عليه في الصباح.</p><p><strong>الإدراك:</strong> الشعور معلومة مهمة، لكنه ليس حكمًا نهائيًا.</p><p class="actline"><strong>عمل اليوم:</strong> اكتب ولا ترسل؛ انتظر حتى تهدأ، واسأل: أريد أن أنتصر الآن أم أصلح الأمر غدًا؟</p></details>
-<details class="door" id="door-word"><summary>10. باب الكلمة — كلمتك بيت يسكنه غيرك</summary><p><strong>المشهد:</strong> جملة قيلت في غضب قبل سنوات وما زالت تسكن صاحبها.</p><p><strong>الإدراك:</strong> الناس قد ينسون فعلك، ولا ينسون بسهولة ما جعلتهم كلماتك يظنونه عن أنفسهم.</p><p class="actline"><strong>عمل اليوم:</strong> صِف الفعل وطريق الإصلاح بدل الحكم على الشخص، واعتذر اعتذارًا واحدًا صادقًا إن لزم.</p></details>
-<details class="door" id="door-truth"><summary>11. باب الحقيقة — لا تخاف من السؤال</summary><p><strong>المشهد:</strong> خبر ينتشر فيعيد الجميع إرساله، وشخص واحد يسأل: من قال هذا؟ وما الدليل؟</p><p><strong>الإدراك:</strong> التكرار يجعل الفكرة مألوفة، ولا يجعلها صحيحة.</p><p class="actline"><strong>عمل اليوم:</strong> قبل أن تصدق أو تنشر، ابحث عن المصدر الأصلي وأقوى دليل ضد رأيك.</p></details>
-<details class="door" id="door-fall"><summary>12. باب السقوط — لا تجعل السقوط هويتك</summary><p><strong>المشهد:</strong> خسارة واحدة تتحول بالخجل والخوف إلى سلسلة خسائر.</p><p><strong>الإدراك:</strong> السقوط حدث في حياتك، لا تعريفك لنفسك؛ والإصلاح يبدأ برؤية الحقيقة.</p><p class="actline"><strong>عمل اليوم:</strong> اكتب ماذا حدث، ومسؤوليتك، وخطوة صحيحة خلال 24 ساعة، ومن تستشيره.</p></details>
+<details class="door" id="door-sight" open><summary>1. فتحت هاتفك بلا سبب</summary><div class="triple"><div><b>الغفلة</b><p>تظن أنك اخترت، بينما العادة والتنبيه اختارا عنك.</p></div><div><b>البصيرة</b><p>من لا يرى لا يختار؛ بل يُقاد. الانتباه باب الحرية.</p></div><div><b>العمل</b><p>دقيقتان: الهاتف مقلوب، وسمِّ أهم شيء في يومك.</p></div></div><p class="actline"><strong>قرار خلال 24 ساعة:</strong> قبل فتح الهاتف ثلاث مرات، قل سببك بصوت خافت؛ إن لم تجد سببًا، اتركه دقيقة واحدة.</p></details>
+<details class="door" id="door-heart"><summary>2. ضاق صدرك وتعبت</summary><div class="triple"><div><b>الغفلة</b><p>تحمل تعبك وحدك وتظن أن طلب العون ضعف.</p></div><div><b>البصيرة</b><p>الدعاء باب، والصدقة خروج من دائرة النفس، والراحة حق، والعون متبادل.</p></div><div><b>العمل</b><p>دقيقتان دعاء بلا هاتف، أو أصغر صدقة متاحة الآن.</p></div></div><p class="actline"><strong>قرار خلال 24 ساعة:</strong> خطوة واحدة من وحدة «إذا تعبت»، وطلب عون واضح إن احتجته.</p></details>
+<details class="door" id="door-money"><summary>3. مالك يتسرب</summary><div class="triple"><div><b>الغفلة</b><p>تعمل بجد، ثم يتسرب المال في اشتراكات ومظاهر ووعود سريعة.</p></div><div><b>البصيرة</b><p>المال الأفضل حلال واضح يكفيك ويحررك، لا رقم يسرق راحتك.</p></div><div><b>العمل</b><p>دقيقتان: اكتب آخر ثلاثة مصروفات، واسأل عن كل واحد: هل اخترته أم قادني؟</p></div></div><p class="actline"><strong>قرار خلال 24 ساعة:</strong> ألغِ اشتراكًا لا تستخدمه، أو ادّخر مبلغًا صغيرًا ثابتًا عند وصول الدخل.</p></details>
+<details class="door" id="door-word"><summary>4. كلمة أو غضب يؤلمك</summary><div class="triple"><div><b>الغفلة</b><p>رسالة مستفزة آخر الليل، وردّ قاسٍ تندم عليه في الصباح.</p></div><div><b>البصيرة</b><p>الشعور معلومة مهمة، لكنه ليس حكمًا نهائيًا؛ وكلمتك بيت يسكنه غيرك.</p></div><div><b>العمل</b><p>دقيقتان: اكتب الرد ولا ترسله، ثم صِف الفعل وطريق الإصلاح بدل الحكم على الشخص.</p></div></div><p class="actline"><strong>قرار خلال 24 ساعة:</strong> اعتذار واحد صادق إن أخطأت، أو عشرون دقيقة بلا هاتف مع من تحب.</p></details>
+<details class="door" id="door-future"><summary>5. قرار كبير، أو وكيل يقرر عنك</summary><div class="triple"><div><b>الغفلة</b><p>توافق على مشروع أو تسلّم عقلك لوكيل قبل أن ترى الكلفة والبديل.</p></div><div><b>البصيرة</b><p>الوكيل الجيد يوسّع بصرك ولا يسرق قرارك؛ يعرض ما لم تره وحدود معرفته.</p></div><div><b>العمل</b><p>دقيقتان: اكتب كلفة القرار وبديله الأصغر وأثره بعد سنة.</p></div></div><p class="actline"><strong>قرار خلال 24 ساعة:</strong> اطلب أقوى نقد ونسخة أجرأ ونسخة عملية، ثم قرر أنت؛ أو أجّل قرارًا واحدًا ساعة حتى تراه.</p></details>
+<details class="door" id="door-body"><summary>6. تؤجل جسدك</summary><div class="triple"><div><b>الغفلة</b><p>تؤجل النوم والحركة حتى يفرض الجسد توقفه عليك.</p></div><div><b>البصيرة</b><p>جسدك ليس وسيلة نقل لعقلك؛ هو شرط كل طموح آخر.</p></div><div><b>العمل</b><p>دقيقتان مشي أو تمدد الآن، بلا هاتف.</p></div></div><p class="actline"><strong>قرار خلال 24 ساعة:</strong> موعد نوم تحترمه الليلة، أو عشر دقائق مشي. <span class="src">اقتراح الكتاب؛ والحكم الصحي للمختص.</span></p></details>
+<details class="door" id="door-fall"><summary>7. سقطت أو تشعر أنك تائه</summary><div class="triple"><div><b>الغفلة</b><p>خسارة واحدة تتحول بالخجل والخوف إلى سلسلة خسائر.</p></div><div><b>البصيرة</b><p>السقوط حدث في حياتك، لا تعريفك لنفسك؛ والإصلاح يبدأ برؤية الحقيقة.</p></div><div><b>العمل</b><p>دقيقتان: اكتب ما حدث فقط، بلا جلد ذات وبلا تجميل.</p></div></div><p class="actline"><strong>قرار خلال 24 ساعة:</strong> خطوة صحيحة واحدة، وشخص واحد تستشيره أو تطلب عونه.</p></details>
 </div>
-<div class="callout" id="mirror"><strong>مرآة اليوم — ثلاث علامات فقط:</strong>
+<p class="shock">صدمة هادئة: لا تحتاج أن تصلح حياتك كلها اليوم. موقف واحد تراه بصدق قد يغيّر قرارًا، والقرار إذا تكرر غيّر حياة.</p>
+<div class="callout" id="mirror"><strong>مرآة اليوم — اختر ما حدث فعلًا، بلا درجة:</strong>
 <label class="act"><input type="checkbox" class="mirror-check"> رأيت قراري قبل أن أختاره</label>
 <label class="act"><input type="checkbox" class="mirror-check"> فعلت عملًا صغيرًا ينفع حياتي أو مالي</label>
 <label class="act"><input type="checkbox" class="mirror-check"> أحسنت إلى إنسان أو كففت أذى</label>
@@ -228,6 +225,7 @@ aside summary::-webkit-details-marker{display:none}
 <p><strong>مثال عملي:</strong> قبل أن يوافق على مشروع جديد، يعرض عليه وكيله ما لم يره: المشروع قد يأخذ نحو عشر ساعات أسبوعيًا من أسرته ونومه بحسب تقدير يعرض مصدره وحدود معرفته، وربحه غير مؤكد، وهناك بديل أصغر يختبر الفكرة بأسبوعين. لم يقرر الوكيل عنه، ولم يمنعه؛ وسّع بصره وعرض ما لا يعرفه أيضًا. فإذا قال «نعم» بعدها، كانت نعمُه هو. وإذا قال «لا»، لم تكن خوفًا، بل بصيرة.</p>
 <p class="q">الوكيل الجيد يوسّع بصرك<br>ولا يسرق قرارك.</p>
 
+<div class="binary" data-key="decision"><p><strong>قبل أن تكمل: قرارك القادم، أيهما أقرب؟</strong></p><div class="opts"><button type="button" data-result="إذن لا تستعجل الفصل كله؛ خذ تمرين الدقيقتين في آخره وطبّقه على هذا القرار وحده.">أعرف كلفته وبديله</button><button type="button" data-result="هذا هو موضع البصيرة: اطلب ممن تثق به أو من وكيلك أن يعرض ما لم تره، ثم قرر أنت.">أشعر أن شيئًا لم أره</button></div><p class="binary-result" aria-live="polite">اختيار سريع يوجّه قراءتك، لا يقيّمك.</p></div>
 <h2 id="s2">2. أربع طبقات قبل الحكم</h2>
 <p>حتى لا تتحول الواقعة إلى حكم متعجل، نفصل أربع طبقات:</p>
 <div class="layers">
@@ -244,12 +242,12 @@ aside summary::-webkit-details-marker{display:none}
 <p>إذا كان الرفض مخفيًا، والقبول ملوّنًا ومكبّرًا، والوقت مضغوطًا، فالمسؤولية لا تقع على الناقر وحده. من صمّم الطريق شريك في النتيجة، وعليه تبرير تصميمه. هذا لا يلغي مسؤولية الفاعل، ولا يجعل كل موافقة باطلة؛ بل يوزّع السؤال بعدل: ماذا فهم الشخص؟ وماذا صُمّم ليفهم؟</p>
 <p>وفي <a href="https://alhajda.com/research/">مركز الأبحاث</a> تُمتحن مثل هذه الأسئلة بالأدلة وحدودها، لا بالانطباع. الكتاب يفتح السؤال، والبحث يفحص ما يمكن قياسه منه.</p>
 
-<h2 id="s5">5. تمرين اليوم</h2>
-<div class="callout"><p><strong>قبل قرارك التالي</strong> — في بيت أو سوق أو شاشة — اكتب ثلاثة أسطر:</p>
-<ol><li>ما الذي أراه الآن، وما الذي قد لا أراه؟</li>
+<h2 id="s5">5. تمرين دقيقتين</h2>
+<div class="callout"><p><strong>قبل قرارك التالي</strong> — في بيت أو سوق أو شاشة — توقف دقيقتين فقط واسأل:</p>
+<ol><li>ما الذي أراه، وما الذي قد لا أراه؟</li>
 <li>ما كلفة «نعم» اليوم وبعد سنة، وما كلفة «لا» أو «ليس الآن»؟</li>
-<li>من يمسّه هذا الفعل غيري، وهل سُئل؟</li></ol>
-<p>إن عجزت عن سطر، فلا تستعجل. اطلب من وكيلك أو ممن تثق به أن يعرض ما لم تره، ثم قرر أنت.</p><p><strong>قرار اليوم:</strong> قرار واحد تؤجّله ساعة حتى ترى كلفته وبديله، بدل أن تقوده العادة عنك.</p></div>
+<li>من يمسّه هذا الفعل غيري؟</li></ol>
+<p>إن عجزت عن سؤال، فلا تستعجل ولا تلوم نفسك. اطلب من وكيلك أو ممن تثق به أن يعرض ما لم تره، ثم قرر أنت.</p><p><strong>قرار خلال 24 ساعة:</strong> قرار واحد تؤجّله ساعة حتى ترى كلفته وبديله، بدل أن تقوده العادة عنك.</p></div>
 
 <h2 id="s6">6. حدّ هذا الفصل</h2>
 <p>البصيرة لا تعني معرفة كل شيء، ولا تضمن قرارًا صائبًا دائمًا. تعني أن ترى أكثر، وتعرف حدود ما تراه، وتسأل عن مصدر التقدير وما لم يُعرض عليك. وحيث يلزم حكم متخصص أو رقم موثق، يقول الكتاب: <strong>يحتاج مصدرًا أو مختصًا</strong>.</p>
@@ -293,6 +291,7 @@ aside summary::-webkit-details-marker{display:none}
 </section>
 
 
+<p class="shock">صدمة هادئة: قد لا تحتاج وقتًا أكثر؛ قد تحتاج أن ترى أين يذهب وقتك أصلًا.</p>
 <section class="unit" id="time">
 <p class="kicker">وحدة الوقت والمستقبل</p>
 <h2 style="font-size:2em;margin-top:.2em">يومك هو حياتك</h2>
@@ -309,6 +308,7 @@ aside summary::-webkit-details-marker{display:none}
 <p class="q">ما العادة التي لو كررتها سنة<br>لصنعت الإنسان الذي تريد أن تكونه؟</p>
 </section>
 
+<p class="shock">صدمة هادئة: المال الذي لا ترى أين يذهب، يختار عنك كل يوم.</p>
 <section class="unit" id="money">
 <p class="kicker">وحدة المال والعمل</p>
 <h2 style="font-size:2em;margin-top:.2em">اكسب بصدق</h2>
@@ -330,7 +330,7 @@ aside summary::-webkit-details-marker{display:none}
 <p class="kicker">طموح الكتاب ومسار إكماله</p>
 <h2 style="font-size:2em;margin-top:.2em">خريطة جوانب الحياة والأسئلة الكبرى</h2>
 <p class="lead">هدف هذا الكتاب أن يغيّر الإنسان فعلًا: إدراك لا يُنسى، وقرار أو عادة أو عمل صغير يحسّن الحياة والمال بصدق. لا ندّعي أنه الأكثر فائدة في العالم؛ الناس تقول بعد أن تنتفع، ونقيس الفائدة بالتغيّر والتطبيق لا بالإعجاب.</p>
-<p>المفتوح للقراءة الآن فصل البصيرة وثلاث وحدات: «إذا تعبت»، «يومك هو حياتك»، «اكسب بصدق». والخريطة في المقدمة هي أبواب الكتاب التي تتسع وحدة بعد وحدة — الجسد والأسرة والمجتمع وغيرها — حتى لا يعد الكتاب بما لم يكتبه بعد، ولا يصغّر طموحه عما يريد بناءه.</p>
+<p>المفتوح للقراءة الآن فصل البصيرة وثلاث وحدات: «إذا تعبت»، «يومك هو حياتك»، «اكسب بصدق»، وسبعة مواقف متكررة للدخول السريع. أما خريطة الحياة الأوسع — الروح والجسد والعقل والمال والأسرة والوقت والوكيل والمجتمع — فهي طموح الكتاب الذي يتسع وحدة بعد وحدة، حتى لا يعد بما لم يكتبه بعد، ولا يصغّر طموحه عما يريد بناءه. الدخول ضيّق حتى لا تتشتت، والطموح واسع حتى لا يصغر الكتاب.</p>
 <p class="q">ما السؤال الأهم في حياتك الآن؟ ابدأ منه، فهذه هي البداية.</p>
 </section>
 
@@ -350,7 +350,7 @@ aside summary::-webkit-details-marker{display:none}
 <section class="unit" id="covenant">
 <p class="kicker">خاتمة عملية</p>
 <h2 style="font-size:2em;margin-top:.2em">عهد سبعة أيام</h2>
-<p class="lead">الكتاب لا يغيّرك لأنك أعجبت به؛ يغيّرك إذا عشت أسبوعًا واحدًا ببصيرة. اختر عهدًا صغيرًا وعلّم كل يوم تنجزه، ويُحفظ تقدمك على متصفحك.</p>
+<p class="lead">الكتاب لا يغيّرك لأنك أعجبت به؛ يغيّرك إذا بدأت بقرار واحد خلال 24 ساعة، ثم جرّبت أسبوعًا واحدًا ببصيرة. هذا عهد اختياري وتجربة تقيسها بنفسك، لا واجب ولا درجة؛ ويُحفظ تقدمك على متصفحك.</p>
 <label class="act"><input type="checkbox" class="covenant-check"> يوم 1: أرى قبل أن أختار</label>
 <label class="act"><input type="checkbox" class="covenant-check"> يوم 2: أدعو وأتصدق وأرتاح</label>
 <label class="act"><input type="checkbox" class="covenant-check"> يوم 3: أحمي ساعة من وقتي</label>
@@ -392,10 +392,11 @@ let t=document.createElement('div');t.textContent='استأنفت من آخر م
 t.style.cssText='position:fixed;inset:auto 16px 16px auto;z-index:20;background:var(--pine);color:#f7f3ea;padding:10px 16px;border-radius:999px;font-size:15px;box-shadow:0 8px 24px #0003';
 document.body.appendChild(t);setTimeout(()=>t.remove(),3500)})}}catch(e){}
 function bindChecks(cls,key,resultId){let boxes=[...document.querySelectorAll('.'+cls)];try{let saved=JSON.parse(localStorage.getItem(key)||'[]');boxes.forEach((b,i)=>b.checked=!!saved[i])}catch(e){}
-function upd(){try{localStorage.setItem(key,JSON.stringify(boxes.map(b=>b.checked)))}catch(e){}if(resultId){let n=boxes.filter(b=>b.checked).length;document.getElementById(resultId).textContent=n===0?'علّم ما فعلته اليوم، وسترى يومك كما هو.':n===3?'يوم بصيرة وعمل وإحسان. هذا هو التغيير وهو يبدأ.':'أنجزت '+n+' من 3. خطوة صادقة خير من حماس يزول.'}}
+function upd(){try{localStorage.setItem(key,JSON.stringify(boxes.map(b=>b.checked)))}catch(e){}if(resultId){let n=boxes.filter(b=>b.checked).length;document.getElementById(resultId).textContent=n===0?'إن لم يحدث شيء بعد، اختر عمل دقيقتين واحدًا الآن.':n===3?'يوم بصيرة وعمل وإحسان. هذا هو التغيير وهو يبدأ.':'خطوة واحدة صادقة تكفي اليوم؛ لاحظ أثرها غدًا.'}}
 boxes.forEach(b=>b.addEventListener('change',upd));upd()}
 bindChecks('mirror-check','alhajdaMirror','mirrorResult');bindChecks('covenant-check','alhajdaCovenant',null);
 let decisionBox=document.getElementById('decisionBox');try{decisionBox.value=localStorage.getItem('alhajdaDecision')||''}catch(e){}
 decisionBox.addEventListener('input',()=>{try{localStorage.setItem('alhajdaDecision',decisionBox.value)}catch(e){}});
+document.querySelectorAll('.binary').forEach(box=>{let key='alhajdaBinary:'+(box.dataset.key||'choice'),result=box.querySelector('.binary-result'),buttons=[...box.querySelectorAll('button')];function choose(btn,save){buttons.forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));if(result)result.textContent=btn.dataset.result||'';if(save)try{localStorage.setItem(key,btn.textContent.trim())}catch(e){}}buttons.forEach(btn=>btn.addEventListener('click',()=>choose(btn,true)));try{let saved=localStorage.getItem(key),found=buttons.find(b=>b.textContent.trim()===saved);if(found)choose(found,false)}catch(e){}});
 let toc=document.getElementById('toc');function tocMode(){toc.open=innerWidth>820}tocMode();addEventListener('resize',tocMode);
 </script></body></html>
