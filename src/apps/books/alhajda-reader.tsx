@@ -299,6 +299,10 @@ export default function AlhajdaReader() {
       <Link to="/books" className="inline-flex min-h-11 items-center text-sm underline">
         {L("العودة إلى المكتبة", "Back to library")}
       </Link>
+      <a href="/books/alhajda-v2/index.html" className="mt-4 flex min-h-11 items-center justify-between gap-3 rounded-xl border border-current/20 p-3 text-sm font-bold">
+        <span>{L("جرّب نسخة الكتاب الجديدة: حكمة الناس وتجاربهم، مع حفظ آخر موضع قراءة", "Try the new book edition, with reading position saved")}</span>
+        <span aria-hidden="true">←</span>
+      </a>
       <p className="mt-4 text-xs opacity-70">
         {book.edition} · {L("الطبعة الأولى", "First edition")}
       </p>
