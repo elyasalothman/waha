@@ -83,6 +83,9 @@ const ReactionApp = lazy(() =>
 const StarRainApp = lazy(() =>
   import("@/apps/games/star-rain").then((m) => ({ default: m.StarRainApp })),
 );
+const BastionApp = lazy(() =>
+  import("@/apps/games/bastion").then((m) => ({ default: m.BastionApp })),
+);
 const TypeApp = lazy(() => import("@/apps/games/type").then((m) => ({ default: m.TypeApp })));
 const BreakoutApp = lazy(() =>
   import("@/apps/games/breakout").then((m) => ({ default: m.BreakoutApp })),
@@ -257,6 +260,7 @@ export const APPS: Record<string, ComponentType> = {
   xo: XoApp,
   reaction: ReactionApp,
   "star-rain": StarRainApp,
+  bastion: BastionApp,
   type: TypeApp,
   breakout: BreakoutApp,
   trivia: TriviaApp,

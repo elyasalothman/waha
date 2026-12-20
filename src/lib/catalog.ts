@@ -213,6 +213,7 @@ export const CATALOG: CatalogItem[] = [
   { id: "trivia", category: "games", lane: "play", audience: P, icon: "HelpCircle", title: { ar: "تحدّي المعلومات", en: "Trivia" }, blurb: { ar: "أسئلة عامة وتاريخ وجغرافيا", en: "General knowledge, history, and geography" } },
   { id: "mines", category: "games", lane: "play", audience: P, icon: "Bomb", title: { ar: "الألغام", en: "Mines" }, blurb: { ar: "اكشف الحقل دون أن تلمس لغماً", en: "Clear the field without a mine" } },
   { id: "star-rain", category: "games", lane: "play", audience: P, fresh: true, icon: "Star", title: { ar: "مطر النجوم", en: "Star Rain" }, blurb: { ar: "التقط النجوم بسلّة الواحة وتجنّب الصخور — ثلاث قلوب و٩٠ ثانية", en: "Catch the stars in the oasis basket and dodge the rocks — three hearts, 90 seconds" } },
+  { id: "bastion", category: "games", lane: "play", audience: P, fresh: true, icon: "Castle", title: { ar: "حصون الواحة", en: "Bastion" }, blurb: { ar: "دفاع أبراج تكتيكي: ابنِ المتاهة، وطوّر أبراجك، واهزم الزعيم كل خمس موجات", en: "Tactical tower defense: bend the maze, upgrade your towers, beat the boss every five waves" } },
 
   { id: "chat", category: "studio", lane: "day", audience: B, featured: true, icon: "Sparkles", title: { ar: "واحة للذكاء", en: "Waha AI" }, blurb: { ar: "اسأل واحة — يومك، ومصدر إن وُجد", en: "Ask Waha — your day, and a source if we have one" } },
 ];

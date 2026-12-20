@@ -11,6 +11,7 @@ export const PUBLIC_GAME_IDS = [
   "reaction",
   "kalima",
   "star-rain",
+  "bastion",
 ] as const;
 
 const PUBLIC = new Set<string>(PUBLIC_GAME_IDS);

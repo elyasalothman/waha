@@ -15,6 +15,7 @@ export const CLASSIC_IDS = [
   "type",
   "reaction",
   "star-rain",
+  "bastion",
 ] as const;
 
 /** Official games on games.alhajda.com. Covers are screenshots of those pages. */
@@ -50,6 +51,7 @@ export const GAME_COVERS: Record<string, string> = {
   merge2048: "/games/covers/merge2048.svg",
   reaction: "/games/covers/reaction.svg",
   "star-rain": "/games/covers/star-rain.svg",
+  bastion: "/games/covers/bastion.svg",
 };
 
 export const GAME_DOORS = [
