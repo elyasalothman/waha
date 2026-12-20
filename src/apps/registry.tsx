@@ -63,6 +63,9 @@ const PregnancyApp = lazy(() =>
   import("@/apps/life/pregnancy").then((m) => ({ default: m.PregnancyApp })),
 );
 const ChatApp = lazy(() => import("@/apps/studio/chat").then((m) => ({ default: m.ChatApp })));
+const HissatiApp = lazy(() =>
+  import("@/apps/learn/hissati").then((m) => ({ default: m.HissatiApp })),
+);
 const SnakeApp = lazy(() => import("@/apps/games/snake").then((m) => ({ default: m.SnakeApp })));
 const Merge2048App = lazy(() =>
   import("@/apps/games/merge2048").then((m) => ({ default: m.Merge2048App })),
@@ -236,6 +239,7 @@ export const APPS: Record<string, ComponentType> = {
   cashbook: CashbookApp,
   currency: CurrencyApp,
   chat: ChatApp,
+  hissati: HissatiApp,
   snake: SnakeApp,
   merge2048: Merge2048App,
   tetris: TetrisApp,

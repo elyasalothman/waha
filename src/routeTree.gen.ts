@@ -52,6 +52,7 @@ import { Route as ApiMarketRouteImport } from './routes/api.market'
 import { Route as ApiMohsenRouteImport } from './routes/api.mohsen'
 import { Route as ApiMohsenDeskRouteImport } from './routes/api.mohsen-desk'
 import { Route as ApiServiceDataRouteImport } from './routes/api.service-data'
+import { Route as ApiTodayRouteImport } from './routes/api.today'
 import { Route as AppIdRouteImport } from './routes/app.$id'
 import { Route as BooksAlhajdaRouteImport } from './routes/books_.alhajda'
 import { Route as BooksTradingGuideRouteImport } from './routes/books_.trading-guide'
@@ -283,6 +284,11 @@ const ApiServiceDataRoute = ApiServiceDataRouteImport.update({
   path: '/api/service-data',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTodayRoute = ApiTodayRouteImport.update({
+  id: '/api/today',
+  path: '/api/today',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppIdRoute = AppIdRouteImport.update({
   id: '/app/$id',
   path: '/app/$id',
@@ -403,6 +409,7 @@ export interface FileRoutesByFullPath {
   '/api/mohsen': typeof ApiMohsenRoute
   '/api/mohsen-desk': typeof ApiMohsenDeskRoute
   '/api/service-data': typeof ApiServiceDataRoute
+  '/api/today': typeof ApiTodayRoute
   '/app/$id': typeof AppIdRoute
   '/books/alhajda': typeof BooksAlhajdaRoute
   '/books/trading-guide': typeof BooksTradingGuideRoute
@@ -462,6 +469,7 @@ export interface FileRoutesByTo {
   '/api/mohsen': typeof ApiMohsenRoute
   '/api/mohsen-desk': typeof ApiMohsenDeskRoute
   '/api/service-data': typeof ApiServiceDataRoute
+  '/api/today': typeof ApiTodayRoute
   '/app/$id': typeof AppIdRoute
   '/books/alhajda': typeof BooksAlhajdaRoute
   '/books/trading-guide': typeof BooksTradingGuideRoute
@@ -522,6 +530,7 @@ export interface FileRoutesById {
   '/api/mohsen': typeof ApiMohsenRoute
   '/api/mohsen-desk': typeof ApiMohsenDeskRoute
   '/api/service-data': typeof ApiServiceDataRoute
+  '/api/today': typeof ApiTodayRoute
   '/app/$id': typeof AppIdRoute
   '/books_/alhajda': typeof BooksAlhajdaRoute
   '/books_/trading-guide': typeof BooksTradingGuideRoute
@@ -584,6 +593,7 @@ export interface FileRouteTypes {
     | '/api/mohsen'
     | '/api/mohsen-desk'
     | '/api/service-data'
+    | '/api/today'
     | '/app/$id'
     | '/books/alhajda'
     | '/books/trading-guide'
@@ -643,6 +653,7 @@ export interface FileRouteTypes {
     | '/api/mohsen'
     | '/api/mohsen-desk'
     | '/api/service-data'
+    | '/api/today'
     | '/app/$id'
     | '/books/alhajda'
     | '/books/trading-guide'
@@ -702,6 +713,7 @@ export interface FileRouteTypes {
     | '/api/mohsen'
     | '/api/mohsen-desk'
     | '/api/service-data'
+    | '/api/today'
     | '/app/$id'
     | '/books_/alhajda'
     | '/books_/trading-guide'
@@ -763,6 +775,7 @@ export interface RootRouteChildren {
   ApiMohsenRoute: typeof ApiMohsenRoute
   ApiMohsenDeskRoute: typeof ApiMohsenDeskRoute
   ApiServiceDataRoute: typeof ApiServiceDataRoute
+  ApiTodayRoute: typeof ApiTodayRoute
   AppIdRoute: typeof AppIdRoute
   BooksAlhajdaRoute: typeof BooksAlhajdaRoute
   BooksTradingGuideRoute: typeof BooksTradingGuideRoute
@@ -1079,6 +1092,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiServiceDataRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/today': {
+      id: '/api/today'
+      path: '/api/today'
+      fullPath: '/api/today'
+      preLoaderRoute: typeof ApiTodayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app/$id': {
       id: '/app/$id'
       path: '/app/$id'
@@ -1257,6 +1277,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMohsenRoute: ApiMohsenRoute,
   ApiMohsenDeskRoute: ApiMohsenDeskRoute,
   ApiServiceDataRoute: ApiServiceDataRoute,
+  ApiTodayRoute: ApiTodayRoute,
   AppIdRoute: AppIdRoute,
   BooksAlhajdaRoute: BooksAlhajdaRoute,
   BooksTradingGuideRoute: BooksTradingGuideRoute,
