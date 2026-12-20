@@ -39,7 +39,8 @@ function AppPage() {
 
   const destination = HOUSE_INTEGRATIONS[id];
   if (destination && destination !== `/app/${id}`) return <Navigate to={destination} />;
-  if (getHouseSite(id)) return <HouseExperience key={id} id={id} />;
+  // A natively registered app (e.g. حصتي) wins over its house-site embed page.
+  if (getHouseSite(id) && !APPS[id]) return <HouseExperience key={id} id={id} />;
 
   if (id === "madar") {
     return <Navigate to="/madar" />;
