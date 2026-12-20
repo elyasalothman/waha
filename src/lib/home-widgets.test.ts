@@ -9,10 +9,10 @@ import {
 } from "./home-widgets.ts";
 import { defaultSettings, loadSettings, parseSettings, saveSettings } from "./settings.ts";
 
-test("a fresh visitor sees the reading sections, and a saved list is not extended", () => {
+test("a fresh visitor sees prayer, hijri and market first, and a saved list is not extended", () => {
   assert.deepEqual(
     [...DEFAULT_HOME_WIDGETS],
-    ["reading", "continue", "saved", "picks", "research", "headlines", "weather", "analysts"],
+    ["prayer", "hijri", "market", "reading", "continue", "saved", "picks", "research", "headlines", "weather", "analysts"],
   );
   assert.deepEqual(defaultSettings.homeWidgets, [...DEFAULT_HOME_WIDGETS]);
   assert.deepEqual(parseSettings({}).homeWidgets, [...DEFAULT_HOME_WIDGETS]);
@@ -24,7 +24,7 @@ test("a fresh visitor sees the reading sections, and a saved list is not extende
   ]);
   assert.equal(defaultSettings.homeSize, "comfortable");
   assert.ok(DEFAULT_HOME_WIDGETS.length < HOME_WIDGET_CATALOG.length);
-  assert.equal(HOME_WIDGET_CATALOG.length, 11);
+  assert.equal(HOME_WIDGET_CATALOG.length, 13);
   assert.equal(
     ([...DEFAULT_HOME_WIDGETS] as string[]).includes("broadcast"),
     false,

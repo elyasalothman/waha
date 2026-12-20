@@ -5,6 +5,8 @@ import { HomeNews } from "./home-news";
 import { HomeWeather } from "./home-weather";
 import { DisplayBroadcast, DisplayDate, DisplayPrayer, DisplayReading, DisplayResearch } from "./home-display";
 import { Analysts } from "./analysts";
+import { MarketBrief } from "./market-brief";
+import { HomeSpend } from "./home-spend";
 import type { HomeWidgetId } from "@/lib/home-widgets";
 import { homeShelfPlan, type MidadCard } from "@/lib/home-steady";
 import type { ContinueHit } from "@/lib/books/continue-reading";
@@ -28,7 +30,17 @@ function readPlan(widgets: readonly HomeWidgetId[]): Plan | null {
   });
 }
 
-function HomeSlot({ id, plan }: { id: HomeWidgetId; plan: Plan | null }) {
+function HomeSlot({
+  id,
+  plan,
+  lang,
+  segment,
+}: {
+  id: HomeWidgetId;
+  plan: Plan | null;
+  lang: "ar" | "en";
+  segment: unknown;
+}) {
   if (id === "weather") return <HomeWeather plain />;
   if (id === "headlines") return <HomeNews plain />;
   if (id === "broadcast") return <DisplayBroadcast />;
@@ -39,12 +51,16 @@ function HomeSlot({ id, plan }: { id: HomeWidgetId; plan: Plan | null }) {
   if (id === "research") return <DisplayResearch />;
   if (id === "analysts") return <Analysts compact />;
   if (id === "prayer") return <DisplayPrayer />;
+  if (id === "market") return <MarketBrief />;
+  if (id === "money") return <HomeSpend lang={lang} segment={segment} />;
   return <DisplayDate />;
 }
 
 /** Display, plus one customization entry. Other controls live in settings and the app bar. */
 export function LeapHome() {
   const widgets = useSettings((s) => s.settings.homeWidgets);
+  const lang = useSettings((s) => s.settings.language);
+  const segment = useSettings((s) => (s.settings.childMode ? "child" : "all"));
   const size = useSettings((s) => s.settings.homeSize);
   const ready = useSettings((s) => s.ready);
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -80,7 +96,7 @@ export function LeapHome() {
       ) : widgets.length === 0 ? (
         <p className="leading-8 text-muted">لا ودجات في هذا العرض.</p>
       ) : (
-        widgets.map((id) => <HomeSlot key={id} id={id} plan={plan} />)
+        widgets.map((id) => <HomeSlot key={id} id={id} plan={plan} lang={lang} segment={segment} />)
       )}
     </div>
   );

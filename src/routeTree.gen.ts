@@ -51,6 +51,7 @@ import { Route as ApiHomeWeatherRouteImport } from './routes/api.home-weather'
 import { Route as ApiMarketRouteImport } from './routes/api.market'
 import { Route as ApiMohsenRouteImport } from './routes/api.mohsen'
 import { Route as ApiMohsenDeskRouteImport } from './routes/api.mohsen-desk'
+import { Route as ApiPositionsRouteImport } from './routes/api.positions'
 import { Route as ApiServiceDataRouteImport } from './routes/api.service-data'
 import { Route as ApiTodayRouteImport } from './routes/api.today'
 import { Route as AppIdRouteImport } from './routes/app.$id'
@@ -279,6 +280,11 @@ const ApiMohsenDeskRoute = ApiMohsenDeskRouteImport.update({
   path: '/api/mohsen-desk',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPositionsRoute = ApiPositionsRouteImport.update({
+  id: '/api/positions',
+  path: '/api/positions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiServiceDataRoute = ApiServiceDataRouteImport.update({
   id: '/api/service-data',
   path: '/api/service-data',
@@ -408,6 +414,7 @@ export interface FileRoutesByFullPath {
   '/api/market': typeof ApiMarketRoute
   '/api/mohsen': typeof ApiMohsenRoute
   '/api/mohsen-desk': typeof ApiMohsenDeskRoute
+  '/api/positions': typeof ApiPositionsRoute
   '/api/service-data': typeof ApiServiceDataRoute
   '/api/today': typeof ApiTodayRoute
   '/app/$id': typeof AppIdRoute
@@ -468,6 +475,7 @@ export interface FileRoutesByTo {
   '/api/market': typeof ApiMarketRoute
   '/api/mohsen': typeof ApiMohsenRoute
   '/api/mohsen-desk': typeof ApiMohsenDeskRoute
+  '/api/positions': typeof ApiPositionsRoute
   '/api/service-data': typeof ApiServiceDataRoute
   '/api/today': typeof ApiTodayRoute
   '/app/$id': typeof AppIdRoute
@@ -529,6 +537,7 @@ export interface FileRoutesById {
   '/api/market': typeof ApiMarketRoute
   '/api/mohsen': typeof ApiMohsenRoute
   '/api/mohsen-desk': typeof ApiMohsenDeskRoute
+  '/api/positions': typeof ApiPositionsRoute
   '/api/service-data': typeof ApiServiceDataRoute
   '/api/today': typeof ApiTodayRoute
   '/app/$id': typeof AppIdRoute
@@ -592,6 +601,7 @@ export interface FileRouteTypes {
     | '/api/market'
     | '/api/mohsen'
     | '/api/mohsen-desk'
+    | '/api/positions'
     | '/api/service-data'
     | '/api/today'
     | '/app/$id'
@@ -652,6 +662,7 @@ export interface FileRouteTypes {
     | '/api/market'
     | '/api/mohsen'
     | '/api/mohsen-desk'
+    | '/api/positions'
     | '/api/service-data'
     | '/api/today'
     | '/app/$id'
@@ -712,6 +723,7 @@ export interface FileRouteTypes {
     | '/api/market'
     | '/api/mohsen'
     | '/api/mohsen-desk'
+    | '/api/positions'
     | '/api/service-data'
     | '/api/today'
     | '/app/$id'
@@ -774,6 +786,7 @@ export interface RootRouteChildren {
   ApiMarketRoute: typeof ApiMarketRoute
   ApiMohsenRoute: typeof ApiMohsenRoute
   ApiMohsenDeskRoute: typeof ApiMohsenDeskRoute
+  ApiPositionsRoute: typeof ApiPositionsRoute
   ApiServiceDataRoute: typeof ApiServiceDataRoute
   ApiTodayRoute: typeof ApiTodayRoute
   AppIdRoute: typeof AppIdRoute
@@ -1085,6 +1098,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMohsenDeskRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/positions': {
+      id: '/api/positions'
+      path: '/api/positions'
+      fullPath: '/api/positions'
+      preLoaderRoute: typeof ApiPositionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/service-data': {
       id: '/api/service-data'
       path: '/api/service-data'
@@ -1276,6 +1296,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMarketRoute: ApiMarketRoute,
   ApiMohsenRoute: ApiMohsenRoute,
   ApiMohsenDeskRoute: ApiMohsenDeskRoute,
+  ApiPositionsRoute: ApiPositionsRoute,
   ApiServiceDataRoute: ApiServiceDataRoute,
   ApiTodayRoute: ApiTodayRoute,
   AppIdRoute: AppIdRoute,

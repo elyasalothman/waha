@@ -11,6 +11,8 @@ export const HOME_WIDGET_IDS = [
   "analysts",
   "prayer",
   "hijri",
+  "market",
+  "money",
 ] as const;
 
 export const HOME_WIDGET_CATALOG = [
@@ -25,6 +27,8 @@ export const HOME_WIDGET_CATALOG = [
   { id: "analysts", ar: "آراء المحللين", en: "Analyst opinions" },
   { id: "prayer", ar: "الصلاة القادمة", en: "Next prayer" },
   { id: "hijri", ar: "تاريخ اليوم", en: "Today’s date" },
+  { id: "market", ar: "موجز السوق", en: "Market brief" },
+  { id: "money", ar: "مالك اليوم", en: "Your money today" },
 ] as const satisfies readonly { id: (typeof HOME_WIDGET_IDS)[number]; ar: string; en: string }[];
 
 export type HomeWidgetId = (typeof HOME_WIDGET_IDS)[number];
@@ -34,6 +38,9 @@ export type HomeWidgetId = (typeof HOME_WIDGET_IDS)[number];
  * and does not gain these ids by itself.
  */
 export const DEFAULT_HOME_WIDGETS = [
+  "prayer",
+  "hijri",
+  "market",
   "reading",
   "continue",
   "saved",

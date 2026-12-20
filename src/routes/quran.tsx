@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import surahs from "@/lib/quran-index.json";
 import reciters from "@/lib/quran-reciters.json";
 import { riyadhDay, validPosition } from "@/lib/quran";
+import { fetchServerPositions, latestPosition, pushServerPosition } from "@/lib/reading-positions";
 import { ExternalLink } from "@/components/external-link";
 import { featureButton, shareCard } from "@/lib/share-card";
 type Surah = {
@@ -49,8 +50,53 @@ function Quran() {
   const [notice, setNotice] = useState("");
   const [audioError, setAudioError] = useState(false);
   useEffect(() => {
+    // localStorage-first: show the local position instantly, then reconcile
+    // with the server copy (latest-wins by updatedAt) when signed in.
+    let localUpdatedAt = "";
     try {
+      localUpdatedAt = localStorage.getItem("waha-quran-position-updated-at") ?? "";
       setPosition(validPosition(JSON.parse(localStorage.getItem("waha-quran-position") ?? "null")));
+    } catch {
+      /* local storage optional */
+    }
+    void fetchServerPositions().then((rows) => {
+      if (!rows) return; // signed out or offline: local copy stands
+      const server = rows.find((r) => r.kind === "quran");
+      if (!server) {
+        // Nothing on the server yet: seed it from a local position.
+        try {
+          const local = validPosition(JSON.parse(localStorage.getItem("waha-quran-position") ?? "null"));
+          if (local)
+            void pushServerPosition({
+              kind: "quran",
+              position: { ...local },
+              updatedAt: localUpdatedAt || new Date().toISOString(),
+            });
+        } catch { /* local storage optional */ }
+        return;
+      }
+      const serverPos = validPosition(server.position);
+      if (!serverPos) return;
+      let localPos: { surah: number; ayah: number } | null = null;
+      try {
+        localPos = validPosition(JSON.parse(localStorage.getItem("waha-quran-position") ?? "null"));
+      } catch { /* local storage optional */ }
+      const localEntry = localPos
+        ? { updatedAt: localUpdatedAt || "1970-01-01T00:00:00.000Z", value: localPos }
+        : null;
+      const serverEntry = { updatedAt: server.updatedAt, value: serverPos };
+      const winner = latestPosition(localEntry, serverEntry);
+      if (winner && winner === serverEntry && winner.value !== localPos) {
+        setPosition(winner.value);
+        try {
+          localStorage.setItem("waha-quran-position", JSON.stringify(winner.value));
+          localStorage.setItem("waha-quran-position-updated-at", server.updatedAt);
+        } catch { /* local storage optional */ }
+      } else if (localPos && localUpdatedAt && Date.parse(localUpdatedAt) > Date.parse(server.updatedAt)) {
+        void pushServerPosition({ kind: "quran", position: { ...localPos }, updatedAt: localUpdatedAt });
+      }
+    });
+    try {
       const stored = JSON.parse(localStorage.getItem("waha-quran-wird") ?? "null");
       if (stored?.day === riyadhDay() && Number.isInteger(stored.count))
         setCount(Math.min(6236, Math.max(0, stored.count)));
@@ -97,12 +143,16 @@ function Quran() {
     const p = { surah: search.surah, ayah };
     setActive(ayah);
     setPosition(p);
+    const updatedAt = new Date().toISOString();
     try {
       localStorage.setItem("waha-quran-position", JSON.stringify(p));
+      localStorage.setItem("waha-quran-position-updated-at", updatedAt);
       setNotice("حُفظ موضع القراءة على هذا الجهاز.");
     } catch {
       setNotice("تعذّر حفظ الموضع على الجهاز.");
     }
+    // Write-through to the shared positions service when signed in (no-op otherwise).
+    void pushServerPosition({ kind: "quran", position: { ...p }, updatedAt });
   }
   return (
     <div className="mx-auto max-w-3xl space-y-5" dir="rtl">
