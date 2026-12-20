@@ -255,7 +255,8 @@ function defaultStorage(): StorageLike | null {
   }
 }
 
-function sanitize(raw: unknown): HissatiProgress {
+/** Normalize an untrusted progress-shaped value; recomputes totalPoints from per-lesson bests. */
+export function sanitizeProgress(raw: unknown): HissatiProgress {
   if (!raw || typeof raw !== "object") return emptyProgress();
   const value = raw as Partial<HissatiProgress>;
   const completed: Record<string, LessonResult> = {};
@@ -295,7 +296,7 @@ export function loadProgress(
   try {
     const raw = storage.getItem(progressKey(userId));
     if (!raw) return emptyProgress();
-    return sanitize(JSON.parse(raw));
+    return sanitizeProgress(JSON.parse(raw));
   } catch {
     return emptyProgress();
   }

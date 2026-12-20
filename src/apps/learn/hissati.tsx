@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import {
@@ -18,6 +18,12 @@ import {
   type QuizResult,
   type Track,
 } from "@/lib/hissati";
+import {
+  fetchServerHissatiProgress,
+  isEmptyProgress,
+  mergeProgress,
+  pushServerHissatiProgress,
+} from "@/lib/hissati-sync";
 import { cn } from "@/lib/cn";
 
 function Bar({ ratio, className }: { ratio: number; className?: string }) {
@@ -40,20 +46,84 @@ export function HissatiApp() {
   const userId = user?.id ?? null;
   const [progress, setProgress] = useState<HissatiProgress>(() => emptyProgress());
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const [reconciledFor, setReconciledFor] = useState<string | null>(null);
   const [openLessonId, setOpenLessonId] = useState<string | null>(null);
+  const progressRef = useRef<HissatiProgress>(progress);
+  const lastSyncedJsonRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    progressRef.current = progress;
+  }, [progress]);
 
   // Load once the session resolves; the key is namespaced per user (guest when signed out).
+  // Local-first: local progress shows instantly, then (signed-in only) the
+  // server copy is fetched and merged monotonically — the merge can never lose
+  // lessons, points or streak data. Guests stay purely local, exactly as before.
   useEffect(() => {
     if (isPending) return;
     const key = userId ?? "guest";
+    setReconciledFor(null);
+    lastSyncedJsonRef.current = null;
     setProgress(loadProgress(userId));
     setLoadedFor(key);
+    if (!userId) {
+      setReconciledFor(key);
+      return;
+    }
+    let cancelled = false;
+    void fetchServerHissatiProgress().then((server) => {
+      if (cancelled) return;
+      const local = progressRef.current;
+      if (!server) {
+        // Server unreachable: local copy stands; later changes retry the push.
+        setReconciledFor(key);
+        return;
+      }
+      if (!server.progress) {
+        // Nothing stored yet: seed the server from local progress.
+        if (isEmptyProgress(local)) {
+          lastSyncedJsonRef.current = JSON.stringify(local);
+        } else {
+          void pushServerHissatiProgress(local, new Date().toISOString()).then((ok) => {
+            if (ok) lastSyncedJsonRef.current = JSON.stringify(local);
+          });
+        }
+        setReconciledFor(key);
+        return;
+      }
+      const merged = mergeProgress(local, server.progress);
+      lastSyncedJsonRef.current = JSON.stringify(server.progress);
+      if (JSON.stringify(merged) !== JSON.stringify(server.progress)) {
+        // Local contributed something the server lacked: adopt the merge
+        // locally; the write-through effect below pushes it to the server.
+        setProgress(merged);
+      }
+      setReconciledFor(key);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [isPending, userId]);
 
   useEffect(() => {
     if (loadedFor === null) return;
     saveProgress(progress, userId);
   }, [progress, userId, loadedFor]);
+
+  // Write-through (debounced) for signed-in users, only after the initial
+  // reconcile so a stale local copy can never overwrite newer server progress.
+  // Failures are silent: local progress is untouched and the next change retries.
+  useEffect(() => {
+    if (!userId || loadedFor === null || reconciledFor !== loadedFor) return;
+    const json = JSON.stringify(progress);
+    if (json === lastSyncedJsonRef.current) return;
+    const timer = window.setTimeout(() => {
+      void pushServerHissatiProgress(progress, new Date().toISOString()).then((ok) => {
+        if (ok) lastSyncedJsonRef.current = json;
+      });
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [progress, userId, loadedFor, reconciledFor]);
 
   const level = levelForPoints(progress.totalPoints);
   const overall = overallProgress(progress);
@@ -77,7 +147,7 @@ export function HissatiApp() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <section className="rounded-xl border border-border bg-surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -125,8 +195,10 @@ export function HissatiApp() {
       ))}
 
       <p className="text-center text-xs text-muted">
-        تقدّمك محفوظ على هذا الجهاز تحت حسابك. أكمل أي درس بدرجة 60% فأكثر لتجمع نقاطه، والدرجة
-        الكاملة تمنحك مكافأة إضافية.
+        {userId
+          ? "تقدّمك محفوظ على هذا الجهاز ويُزامَن مع حسابك على أجهزتك الأخرى. "
+          : "تقدّمك محفوظ على هذا الجهاز تحت حسابك. "}
+        أكمل أي درس بدرجة 60% فأكثر لتجمع نقاطه، والدرجة الكاملة تمنحك مكافأة إضافية.
       </p>
     </div>
   );
@@ -218,7 +290,7 @@ function LessonView({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <button type="button" onClick={onBack} className="min-h-11 text-sm text-primary">
         → كل المسارات
       </button>

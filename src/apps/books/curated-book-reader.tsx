@@ -5,11 +5,18 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { BookmarkPlus, Minus, Plus, List } from "lucide-react";
 import {
   chapterForAnchor,
+  curatedPosition,
   curatedReading,
   searchCuratedBook,
   type CuratedBook,
   type CuratedPosition,
 } from "@/lib/books/curated";
+import {
+  bookRefFromStorageKey,
+  localBookEntry,
+  pushBookPosition,
+  syncBookPosition,
+} from "@/lib/books/book-position";
 import { useAppStore } from "@/store/app-store";
 import { firstVisibleReadingAnchor, useReaderLayout } from "./reader-layout";
 import "./alhajda-reader.css";
@@ -50,9 +57,11 @@ export default function CuratedBookReader({
   const chapter = book.chapters[state.chapter];
 
   useEffect(() => {
+    let saved: string | null = null;
+    let restored = state;
     try {
-      const saved = localStorage.getItem(storageKey);
-      const restored = curatedReading(
+      saved = localStorage.getItem(storageKey);
+      restored = curatedReading(
         saved
           ? JSON.parse(saved)
           : { theme: useSettings.getState().settings.readingNight ? "night" : "paper" },
@@ -64,19 +73,50 @@ export default function CuratedBookReader({
       setWarning("تعذّر استعادة موضع القراءة. يمكنك متابعة القراءة من البداية.");
     }
     setReady(true);
+    // localStorage-first, then reconcile with the shared positions service
+    // (latest-wins by savedAt) — exactly the Quran reader's pattern. Signed
+    // out or offline, the local copy simply stands.
+    const ref = bookRefFromStorageKey(storageKey);
+    if (!ref) return;
+    const local = localBookEntry(saved, (row) => {
+      const position = curatedPosition(row, book);
+      return { chapter: position.chapter, anchor: position.anchor };
+    });
+    let live = true;
+    void syncBookPosition(ref, local).then((outcome) => {
+      if (!live || outcome.action !== "adopt") return;
+      // Never yank a reader who already moved on from the restored position.
+      if (
+        latest.current.chapter !== restored.chapter ||
+        latest.current.anchor !== restored.anchor
+      )
+        return;
+      const merged = curatedReading({ ...restored, ...outcome.position }, book);
+      if (merged.chapter === restored.chapter && merged.anchor === restored.anchor) return;
+      setState(merged);
+      pending.current = merged;
+    });
+    return () => {
+      live = false;
+    };
   }, [book, storageKey]);
 
   useEffect(() => {
     if (!ready) return;
     const timer = setTimeout(() => {
+      const savedAt = new Date().toISOString();
       try {
-        localStorage.setItem(storageKey, JSON.stringify({ ...state, savedAt: new Date().toISOString() }));
+        localStorage.setItem(storageKey, JSON.stringify({ ...state, savedAt }));
         setWarning("");
       } catch {
         setWarning(
           "تعذّر حفظ موضع القراءة على هذا المتصفح. أبقِ هذه الصفحة مفتوحة أو احفظ رقم الفصل.",
         );
       }
+      // Write-through to the shared positions service when signed in.
+      const ref = bookRefFromStorageKey(storageKey);
+      if (ref)
+        void pushBookPosition(ref, { chapter: state.chapter, anchor: state.anchor }, savedAt);
     }, 200);
     return () => clearTimeout(timer);
   }, [ready, state, storageKey]);
@@ -84,14 +124,22 @@ export default function CuratedBookReader({
   useEffect(() => {
     if (!ready) return;
     const save = () => {
+      const savedAt = new Date().toISOString();
       try {
         localStorage.setItem(
           storageKey,
-          JSON.stringify({ ...latest.current, savedAt: new Date().toISOString() }),
+          JSON.stringify({ ...latest.current, savedAt }),
         );
       } catch {
         /* visible save effect reports failures */
       }
+      const ref = bookRefFromStorageKey(storageKey);
+      if (ref)
+        void pushBookPosition(
+          ref,
+          { chapter: latest.current.chapter, anchor: latest.current.anchor },
+          savedAt,
+        );
     };
     document.addEventListener("visibilitychange", save);
     return () => {

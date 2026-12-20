@@ -10,6 +10,7 @@ export const PUBLIC_GAME_IDS = [
   "merge2048",
   "reaction",
   "kalima",
+  "star-rain",
 ] as const;
 
 const PUBLIC = new Set<string>(PUBLIC_GAME_IDS);

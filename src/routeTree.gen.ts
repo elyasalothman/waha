@@ -47,6 +47,7 @@ import { Route as ApiAgentRouteImport } from './routes/api.agent'
 import { Route as ApiAnalystsRouteImport } from './routes/api.analysts'
 import { Route as ApiAuthStatusRouteImport } from './routes/api.auth-status'
 import { Route as ApiBooksRouteImport } from './routes/api.books'
+import { Route as ApiHissatiProgressRouteImport } from './routes/api.hissati-progress'
 import { Route as ApiHomeWeatherRouteImport } from './routes/api.home-weather'
 import { Route as ApiMarketRouteImport } from './routes/api.market'
 import { Route as ApiMohsenRouteImport } from './routes/api.mohsen'
@@ -260,6 +261,11 @@ const ApiBooksRoute = ApiBooksRouteImport.update({
   path: '/api/books',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHissatiProgressRoute = ApiHissatiProgressRouteImport.update({
+  id: '/api/hissati-progress',
+  path: '/api/hissati-progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHomeWeatherRoute = ApiHomeWeatherRouteImport.update({
   id: '/api/home-weather',
   path: '/api/home-weather',
@@ -410,6 +416,7 @@ export interface FileRoutesByFullPath {
   '/api/analysts': typeof ApiAnalystsRoute
   '/api/auth-status': typeof ApiAuthStatusRoute
   '/api/books': typeof ApiBooksRoute
+  '/api/hissati-progress': typeof ApiHissatiProgressRoute
   '/api/home-weather': typeof ApiHomeWeatherRoute
   '/api/market': typeof ApiMarketRoute
   '/api/mohsen': typeof ApiMohsenRoute
@@ -471,6 +478,7 @@ export interface FileRoutesByTo {
   '/api/analysts': typeof ApiAnalystsRoute
   '/api/auth-status': typeof ApiAuthStatusRoute
   '/api/books': typeof ApiBooksRoute
+  '/api/hissati-progress': typeof ApiHissatiProgressRoute
   '/api/home-weather': typeof ApiHomeWeatherRoute
   '/api/market': typeof ApiMarketRoute
   '/api/mohsen': typeof ApiMohsenRoute
@@ -533,6 +541,7 @@ export interface FileRoutesById {
   '/api/analysts': typeof ApiAnalystsRoute
   '/api/auth-status': typeof ApiAuthStatusRoute
   '/api/books': typeof ApiBooksRoute
+  '/api/hissati-progress': typeof ApiHissatiProgressRoute
   '/api/home-weather': typeof ApiHomeWeatherRoute
   '/api/market': typeof ApiMarketRoute
   '/api/mohsen': typeof ApiMohsenRoute
@@ -597,6 +606,7 @@ export interface FileRouteTypes {
     | '/api/analysts'
     | '/api/auth-status'
     | '/api/books'
+    | '/api/hissati-progress'
     | '/api/home-weather'
     | '/api/market'
     | '/api/mohsen'
@@ -658,6 +668,7 @@ export interface FileRouteTypes {
     | '/api/analysts'
     | '/api/auth-status'
     | '/api/books'
+    | '/api/hissati-progress'
     | '/api/home-weather'
     | '/api/market'
     | '/api/mohsen'
@@ -719,6 +730,7 @@ export interface FileRouteTypes {
     | '/api/analysts'
     | '/api/auth-status'
     | '/api/books'
+    | '/api/hissati-progress'
     | '/api/home-weather'
     | '/api/market'
     | '/api/mohsen'
@@ -782,6 +794,7 @@ export interface RootRouteChildren {
   ApiAnalystsRoute: typeof ApiAnalystsRoute
   ApiAuthStatusRoute: typeof ApiAuthStatusRoute
   ApiBooksRoute: typeof ApiBooksRoute
+  ApiHissatiProgressRoute: typeof ApiHissatiProgressRoute
   ApiHomeWeatherRoute: typeof ApiHomeWeatherRoute
   ApiMarketRoute: typeof ApiMarketRoute
   ApiMohsenRoute: typeof ApiMohsenRoute
@@ -1070,6 +1083,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBooksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/hissati-progress': {
+      id: '/api/hissati-progress'
+      path: '/api/hissati-progress'
+      fullPath: '/api/hissati-progress'
+      preLoaderRoute: typeof ApiHissatiProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/home-weather': {
       id: '/api/home-weather'
       path: '/api/home-weather'
@@ -1292,6 +1312,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAnalystsRoute: ApiAnalystsRoute,
   ApiAuthStatusRoute: ApiAuthStatusRoute,
   ApiBooksRoute: ApiBooksRoute,
+  ApiHissatiProgressRoute: ApiHissatiProgressRoute,
   ApiHomeWeatherRoute: ApiHomeWeatherRoute,
   ApiMarketRoute: ApiMarketRoute,
   ApiMohsenRoute: ApiMohsenRoute,

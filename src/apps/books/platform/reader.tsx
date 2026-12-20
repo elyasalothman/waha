@@ -7,6 +7,13 @@ import { Link } from "@tanstack/react-router";
 import midad from "@/lib/books/platform/midad.json";
 import { getDraft } from "@/lib/books/platform/local";
 import { validateBook, type ReadingBook } from "@/lib/books/platform/model";
+import {
+  bookRefFromStorageKey,
+  localBookEntry,
+  pushBookPosition,
+  syncBookPosition,
+  type BookPositionEntry,
+} from "@/lib/books/book-position";
 const control = "min-h-11 min-w-11 rounded-lg border border-current/20 px-3 text-sm";
 type ReadingTheme = "paper" | "warm" | "night";
 type Position = { chapter: number; paragraph: number; size: number; theme: ReadingTheme };
@@ -23,6 +30,10 @@ export function PlatformReader({ id }: { id: string }) {
   const article = useRef<HTMLElement>(null);
   const { reader, toolbar, controlsVisible, toggleControls } = useReaderLayout(Boolean(book));
   const pendingRestore = useRef(0);
+  const savedAtRef = useRef("");
+  // Device-local drafts stay on the device; published/library books sync
+  // their position through the shared service under their existing book id.
+  const syncRef = id.startsWith("draft-") ? null : bookRefFromStorageKey(`waha:reading:${id}`);
   useEffect(() => {
     const controller = new AbortController();
     setBook(undefined);
@@ -31,15 +42,23 @@ export function PlatformReader({ id }: { id: string }) {
       ...defaults,
       theme: useSettings.getState().settings.readingNight ? "night" : "paper",
     } as Position;
+    let localEntry: BookPositionEntry | null = null;
     try {
-      const p = JSON.parse(localStorage.getItem(`waha:reading:${id}`) || "null");
-      if (p && Number.isInteger(p.chapter) && Number.isInteger(p.paragraph))
+      const rawLocal = localStorage.getItem(`waha:reading:${id}`);
+      const p = JSON.parse(rawLocal || "null");
+      if (p && Number.isInteger(p.chapter) && Number.isInteger(p.paragraph)) {
         next = {
           chapter: Math.max(0, p.chapter),
           paragraph: Math.max(0, p.paragraph),
           size: Math.max(16, Math.min(34, Number(p.size) || 22)),
           theme: readingTheme(p.theme, p.night),
         };
+        const entry = localBookEntry(rawLocal, (row) => ({
+          chapter: row.chapter,
+          paragraph: row.paragraph,
+        }));
+        if (entry) localEntry = entry;
+      }
     } catch {
       /* optional storage */
     }
@@ -63,6 +82,26 @@ export function PlatformReader({ id }: { id: string }) {
         next.paragraph,
         validated.chapters[next.chapter].paragraphs.length - 1,
       );
+      // Reconcile with the shared positions service (latest-wins by savedAt),
+      // the Quran reader's pattern: a newer server copy is clamped to this
+      // book and adopted; signed out or offline, the local copy stands.
+      if (syncRef) {
+        const outcome = await syncBookPosition(syncRef, localEntry);
+        if (outcome.action === "adopt") {
+          const chapter = outcome.position.chapter;
+          const paragraph = outcome.position.paragraph;
+          if (Number.isInteger(chapter) && Number.isInteger(paragraph)) {
+            next.chapter = Math.min(
+              Math.max(0, chapter as number),
+              validated.chapters.length - 1,
+            );
+            next.paragraph = Math.min(
+              Math.max(0, paragraph as number),
+              validated.chapters[next.chapter].paragraphs.length - 1,
+            );
+          }
+        }
+      }
       if (!controller.signal.aborted) {
         pendingRestore.current = next.paragraph;
         setPosition(next);
@@ -113,15 +152,27 @@ export function PlatformReader({ id }: { id: string }) {
   }, [book, position.chapter]);
   useEffect(() => {
     if (!book) return;
+    const savedAt = new Date().toISOString();
+    savedAtRef.current = savedAt;
     try {
-      localStorage.setItem(
-        `waha:reading:${id}`,
-        JSON.stringify({ ...position, savedAt: new Date().toISOString() }),
-      );
+      localStorage.setItem(`waha:reading:${id}`, JSON.stringify({ ...position, savedAt }));
     } catch {
       /* reader remains usable */
     }
   }, [book, id, position]);
+  useEffect(() => {
+    if (!book || !syncRef) return;
+    // Write-through to the shared positions service, debounced: scrolling
+    // updates the paragraph often, so the server sees settled positions.
+    const timer = setTimeout(() => {
+      void pushBookPosition(
+        syncRef,
+        { chapter: position.chapter, paragraph: position.paragraph },
+        savedAtRef.current || new Date().toISOString(),
+      );
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [book, id, position, syncRef]);
   function changeChapter(chapter: number) {
     pendingRestore.current = 0;
     setPosition((p) => ({ ...p, chapter, paragraph: 0 }));

@@ -212,6 +212,7 @@ export const CATALOG: CatalogItem[] = [
   { id: "breakout", category: "games", lane: "play", audience: P, icon: "BrickWall", title: { ar: "محطّم الطوب", en: "Breakout" }, blurb: { ar: "كرة ومضرب وجدار", en: "Paddle, ball, and a wall of bricks" } },
   { id: "trivia", category: "games", lane: "play", audience: P, icon: "HelpCircle", title: { ar: "تحدّي المعلومات", en: "Trivia" }, blurb: { ar: "أسئلة عامة وتاريخ وجغرافيا", en: "General knowledge, history, and geography" } },
   { id: "mines", category: "games", lane: "play", audience: P, icon: "Bomb", title: { ar: "الألغام", en: "Mines" }, blurb: { ar: "اكشف الحقل دون أن تلمس لغماً", en: "Clear the field without a mine" } },
+  { id: "star-rain", category: "games", lane: "play", audience: P, fresh: true, icon: "Star", title: { ar: "مطر النجوم", en: "Star Rain" }, blurb: { ar: "التقط النجوم بسلّة الواحة وتجنّب الصخور — ثلاث قلوب و٩٠ ثانية", en: "Catch the stars in the oasis basket and dodge the rocks — three hearts, 90 seconds" } },
 
   { id: "chat", category: "studio", lane: "day", audience: B, featured: true, icon: "Sparkles", title: { ar: "واحة للذكاء", en: "Waha AI" }, blurb: { ar: "اسأل واحة — يومك، ومصدر إن وُجد", en: "Ask Waha — your day, and a source if we have one" } },
 ];

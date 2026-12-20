@@ -7,6 +7,7 @@ import {
   ALHAJDA_READING_KEY,
   LINE_HEIGHT,
   chapterForAnchor,
+  curatedPosition,
   curatedReading,
   searchCuratedBook,
   type CuratedBook,
@@ -14,6 +15,12 @@ import {
   type CuratedLineHeight,
   type CuratedPosition,
 } from "@/lib/books/curated";
+import {
+  bookRefFromStorageKey,
+  localBookEntry,
+  pushBookPosition,
+  syncBookPosition,
+} from "@/lib/books/book-position";
 import edition from "@/lib/books/alhajda/edition.json";
 import { pageForAnchor, readingMinutes, sectionIds } from "@/lib/books/alhajda/reading";
 import { useAppStore } from "@/store/app-store";
@@ -116,9 +123,12 @@ export default function AlhajdaReader() {
   }, [wantsSearch, searchBook, revision]);
 
   useEffect(() => {
+    let saved: string | null = null;
+    let restored = state;
+    let preview = state;
     try {
-      const saved = localStorage.getItem(ALHAJDA_READING_KEY);
-      const restored = curatedReading(
+      saved = localStorage.getItem(ALHAJDA_READING_KEY);
+      restored = curatedReading(
         saved
           ? JSON.parse(saved)
           : {
@@ -130,22 +140,54 @@ export default function AlhajdaReader() {
             },
         book,
       );
-      const preview = withPreview(restored);
+      preview = withPreview(restored);
       setState(preview);
       pending.current = preview;
     } catch {
       setWarning("تعذّر استعادة موضع القراءة. يمكنك متابعة القراءة من البداية.");
     }
     setReady(true);
+    // localStorage-first, then reconcile with the shared positions service
+    // (latest-wins by savedAt) — exactly the Quran reader's pattern. Signed
+    // out or offline, the local copy simply stands. Explicit URL preview
+    // overrides always win, so reconciliation is skipped for them.
+    const ref = bookRefFromStorageKey(ALHAJDA_READING_KEY);
+    const params = new URLSearchParams(window.location.search);
+    const hasPreview = ["theme", "flow", "leading", "chapter", "focus"].some((key) =>
+      params.has(key),
+    );
+    if (!ref || hasPreview) return;
+    const local = localBookEntry(saved, (row) => {
+      const position = curatedPosition(row, book);
+      return { chapter: position.chapter, anchor: position.anchor };
+    });
+    let live = true;
+    void syncBookPosition(ref, local).then((outcome) => {
+      if (!live || outcome.action !== "adopt") return;
+      // Never yank a reader who already moved on from the restored position.
+      if (
+        latest.current.chapter !== preview.chapter ||
+        latest.current.anchor !== preview.anchor
+      )
+        return;
+      const merged = curatedReading({ ...preview, ...outcome.position }, book);
+      if (merged.chapter === preview.chapter && merged.anchor === preview.anchor) return;
+      setState(merged);
+      pending.current = merged;
+    });
+    return () => {
+      live = false;
+    };
   }, []);
 
   useEffect(() => {
     if (!ready) return;
     const timer = setTimeout(() => {
+      const savedAt = new Date().toISOString();
       try {
         localStorage.setItem(
           ALHAJDA_READING_KEY,
-          JSON.stringify({ ...state, savedAt: new Date().toISOString() }),
+          JSON.stringify({ ...state, savedAt }),
         );
         setWarning("");
       } catch {
@@ -153,6 +195,10 @@ export default function AlhajdaReader() {
           "تعذّر حفظ موضع القراءة على هذا المتصفح. أبقِ هذه الصفحة مفتوحة أو احفظ رقم الفصل.",
         );
       }
+      // Write-through to the shared positions service when signed in.
+      const ref = bookRefFromStorageKey(ALHAJDA_READING_KEY);
+      if (ref)
+        void pushBookPosition(ref, { chapter: state.chapter, anchor: state.anchor }, savedAt);
     }, 200);
     return () => clearTimeout(timer);
   }, [ready, state]);
@@ -160,14 +206,22 @@ export default function AlhajdaReader() {
   useEffect(() => {
     if (!ready) return;
     const save = () => {
+      const savedAt = new Date().toISOString();
       try {
         localStorage.setItem(
           ALHAJDA_READING_KEY,
-          JSON.stringify({ ...latest.current, savedAt: new Date().toISOString() }),
+          JSON.stringify({ ...latest.current, savedAt }),
         );
       } catch {
         /* visible save effect reports failures */
       }
+      const ref = bookRefFromStorageKey(ALHAJDA_READING_KEY);
+      if (ref)
+        void pushBookPosition(
+          ref,
+          { chapter: latest.current.chapter, anchor: latest.current.anchor },
+          savedAt,
+        );
     };
     document.addEventListener("visibilitychange", save);
     return () => {
