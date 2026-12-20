@@ -277,7 +277,6 @@ export function Shell() {
             to="/"
             className="inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-4"
           >
-            <img src="/waha-icon-180.png" alt="" width={40} height={40} className="size-10 rounded-xl" />
             <span className="waha-wordmark text-primary">واحة</span>
           </Link>
         </header>
@@ -285,7 +284,7 @@ export function Shell() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="scroll-mt-16 px-4 py-6 pb-24 lg:px-8 lg:pb-10"
+          className="scroll-mt-16 px-4 py-6 pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))] lg:px-8 lg:pb-10"
         >
           <OfflineBanner lang={lang} />
           {pathname !== "/" && (
@@ -354,12 +353,13 @@ export function Shell() {
 
       {settings.agentEnabled &&
         pathname !== "/" &&
+        !pathname.startsWith("/app/") &&
         pathname !== "/onboarding" &&
         pathname !== "/mohsen" && (
         <button
           aria-label="فتح محسن"
           onClick={() => setCmd(true)}
-          className="agent-fab fixed end-4 bottom-20 z-40 grid min-h-12 min-w-12 place-items-center rounded-full bg-primary px-4 text-primary-fg shadow-lg lg:bottom-5"
+          className="agent-fab fixed end-4 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-40 grid min-h-12 min-w-12 place-items-center rounded-full bg-primary px-4 text-primary-fg shadow-lg lg:bottom-5"
         >
           ✦
         </button>

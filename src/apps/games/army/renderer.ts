@@ -257,6 +257,7 @@ export class ArmyRenderer {
     this.pr = Math.min(dpr, 2);
     this.renderer = new THREE.WebGLRenderer({ antialias: dpr < 2, powerPreference: "high-performance", alpha: false });
     this.renderer.setPixelRatio(this.pr);
+    this.renderer.setClearColor(0xf6ddb2, 1);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
@@ -446,6 +447,11 @@ export class ArmyRenderer {
     this.camPos.set(0, 12.5, 12);
     this.camLook.set(0, 0, -13);
     this.armyLabel.style.display = "";
+    // Paint one frame immediately so the menu shows the idle scene even if
+    // requestAnimationFrame is throttled (background tab / slow device).
+    this.camera.position.copy(this.camPos);
+    this.camera.lookAt(this.camLook);
+    this.renderer.render(this.scene, this.camera);
   }
 
   private clearLevel() {
@@ -762,6 +768,7 @@ export class ArmyRenderer {
     if (++this.frames % 120 === 0 && this.frameAvg > 1 / 42 && this.pr > 1) {
       this.pr = Math.max(1, this.pr - 0.25);
       this.renderer.setPixelRatio(this.pr);
+    this.renderer.setClearColor(0xf6ddb2, 1);
       this.resize();
     }
   }

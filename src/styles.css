@@ -164,7 +164,7 @@
 /* Translucent chrome for the name bar and the mobile tab bar.
    This is CSS backdrop-filter, not Apple's Liquid Glass material. */
 .waha-chrome {
-  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  background: color-mix(in srgb, var(--color-bg) 94%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   backdrop-filter: blur(16px) saturate(1.4);
 }
@@ -1234,3 +1234,6 @@ html.native-ios.native-dark .mohsen-mark .cream { fill: #f3efe6; }
 @media (prefers-reduced-motion: reduce) {
   .mohsen-mark * { animation: none !important; }
 }
+
+/* Keep anchored/scrolled content clear of the fixed mobile tab bar. */
+:root { scroll-padding-bottom: calc(8.5rem + env(safe-area-inset-bottom, 0px)); }
