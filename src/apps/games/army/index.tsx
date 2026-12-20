@@ -216,7 +216,7 @@ export function ArmyApp() {
         <div className="army-hud">
           <div className="army-top">
             <button type="button" className="army-icon-btn" aria-label="إيقاف مؤقت" onClick={() => pause(true)}>
-              <Pause className="size-5" />
+              <Pause className="size-5" fill="currentColor" strokeWidth={1} />
             </button>
             <div className="army-level-name">{levelName}</div>
             <span className="army-chip" dir="ltr">

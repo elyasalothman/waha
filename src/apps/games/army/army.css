@@ -14,6 +14,8 @@
 .army-canvas {
   position: absolute;
   inset: 0;
+  /* Sky-to-sand backdrop so the menu never shows a black void before/without WebGL frames. */
+  background: linear-gradient(180deg, #bfe6ef 0%, #f6ddb2 55%, #eed3a0 100%);
 }
 .army-labels {
   position: absolute;
