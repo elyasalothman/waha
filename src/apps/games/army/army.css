@@ -194,6 +194,81 @@
   animation: army-fade 0.4s ease-out;
   pointer-events: none;
 }
+.army-score {
+  background: rgba(30, 20, 10, 0.55);
+  border-color: rgba(255, 210, 90, 0.35);
+  color: #fff;
+}
+.army-score span {
+  font-variant-numeric: tabular-nums;
+}
+.army-combo {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 4.6rem);
+  left: 50%;
+  translate: -50% 0;
+  font-size: 2rem;
+  font-weight: 900;
+  color: #ffd25a;
+  text-shadow: 0 2px 0 rgba(122, 62, 12, 0.9), 0 4px 16px rgba(60, 30, 5, 0.55);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 120ms ease-out, transform 120ms ease-out;
+  will-change: opacity, transform;
+}
+.army-volley-wrap {
+  margin-top: auto;
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+.army-volley {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 210, 90, 0.65);
+  background: rgba(30, 20, 10, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(60, 30, 5, 0.35);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-family: inherit;
+  touch-action: none;
+}
+.army-volley:active { transform: scale(0.94); }
+.army-volley.ready {
+  color: #3a1f04;
+  animation: army-volley-pulse 900ms ease-in-out infinite;
+}
+@keyframes army-volley-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.06; }
+}
+.army-volley__label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(60, 30, 5, 0.85), 0 0 10px rgba(60, 30, 5, 0.45);
+}
+.army-newbest {
+  text-align: center;
+  margin-top: 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #b8770b;
+  text-shadow: 0 1px 0 rgba(255, 210, 90, 0.5);
+}
+.army-stats--score {
+  grid-template-columns: 1fr 1fr 1fr;
+  margin-top: 0;
+}
 .army-hand {
   display: inline-block;
   animation: army-swipe 1.2s ease-in-out infinite;
@@ -402,5 +477,5 @@
   white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
-  .army-hand, .army-bump { animation: none; }
+  .army-hand, .army-bump, .army-volley.ready { animation: none; }
 }

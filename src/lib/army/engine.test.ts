@@ -1,7 +1,20 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { ARMY_CAP, LEVELS, applyOp, endlessStage, op, opLabel } from "./levels.ts";
-import { createGame, fireLosses, maxArmyX, simulate, startArmy, step, steer } from "./engine.ts";
+import { ARMY_CAP, LEVELS, applyOp, endlessStage, op, opLabel, type EntitySpec, type LevelSpec } from "./levels.ts";
+import {
+  RUN_SPEED,
+  VOLLEY_CD,
+  bandProximity,
+  createGame,
+  fireLosses,
+  maxArmyX,
+  runSpeed,
+  simulate,
+  startArmy,
+  step,
+  steer,
+  tryVolley,
+} from "./engine.ts";
 import { buyUpgrade, emptySave, parseSave, upgradeCost } from "./save.ts";
 
 const BASE = { start: 0, rate: 0, income: 0 };
@@ -81,6 +94,106 @@ describe("جيش الواحة — engine", () => {
     }
     assert.ok(seen.includes("gate"));
     assert.equal(s.army.n, 9); // 4 + 5 on the left gate
+  });
+});
+
+describe("جيش الواحة — volley, combo, score, pace", () => {
+  const lvl = (entities: EntitySpec[], length = 200, pace?: number): LevelSpec => ({
+    id: 900,
+    name: "اختبار",
+    length,
+    boss: { hp: 1, slam: 1, every: 3, kind: "chief" },
+    entities,
+    ...(pace !== undefined ? { pace } : {}),
+  });
+  const runUntil = (s: ReturnType<typeof createGame>, done: () => boolean, seconds = 30) => {
+    let guard = 0;
+    while (!done() && guard++ < 60 * seconds) step(s, 1 / 60);
+  };
+
+  it("volley hits a target in extended range, consumes cooldown, and refuses a second shot", () => {
+    const s = createGame(lvl([{ type: "enemy", at: 35, count: 10, x: 0 }]), BASE, { n: 50, stacks: 0 });
+    assert.equal(tryVolley(s), true);
+    assert.equal(s.volleyCd, VOLLEY_CD);
+    assert.equal(s.enemies[0].count, 0); // volleyDamage 24 ≥ 10
+    assert.equal(s.enemies[0].dead, true);
+    assert.ok(s.events.some((e) => e.t === "volley"));
+    assert.equal(tryVolley(s), false); // still on cooldown
+  });
+
+  it("volley with nothing in reach returns false and keeps the cooldown ready", () => {
+    const s = createGame(lvl([{ type: "enemy", at: 150, count: 10, x: 0 }], 300), BASE, { n: 50, stacks: 0 });
+    assert.equal(tryVolley(s), false);
+    assert.equal(s.volleyCd, 0);
+  });
+
+  it("kills build score and raise the combo multiplier", () => {
+    const s = createGame(lvl([{ type: "enemy", at: 50, count: 30, x: 0 }]), BASE, { n: 200, stacks: 0 });
+    steer(s, 0);
+    runUntil(s, () => s.enemies[0].dead, 20);
+    assert.equal(s.enemies[0].dead, true);
+    assert.ok(s.combo >= 2, `combo ${s.combo}`);
+    assert.ok(s.score >= 300, `score ${s.score}`);
+  });
+
+  it("army losses in a fire reset the combo to 1", () => {
+    const s = createGame(
+      lvl([
+        { type: "enemy", at: 50, count: 40, x: 0 },
+        { type: "fire", at: 85, side: 0, len: 10 },
+      ]),
+      BASE,
+      { n: 200, stacks: 0 },
+    );
+    steer(s, 0);
+    let bestCombo = 1;
+    let guard = 0;
+    while (!s.fires[0].done && guard++ < 60 * 30) {
+      if (s.combo > bestCombo) bestCombo = s.combo;
+      step(s, 1 / 60);
+      s.events.length = 0;
+    }
+    assert.equal(s.fires[0].done, true);
+    assert.ok(bestCombo >= 2, `combo before the fire reached ${bestCombo}`);
+    assert.ok(s.army.n < 200 && s.army.n > 0, `army ${s.army.n} survived with losses`);
+    assert.equal(s.combo, 1);
+  });
+
+  it("threading just past a fire band earns a near-miss; standing far away does not", () => {
+    const near = createGame(lvl([{ type: "fire", at: 60, side: -1, len: 10 }]), BASE, { n: 4, stacks: 0 });
+    steer(near, 0.9); // closest shown slot sits ~1.02 m from the band edge, nobody inside
+    const kinds: string[] = [];
+    let guard = 0;
+    while (!near.fires[0].done && guard++ < 60 * 30) {
+      step(near, 1 / 60);
+      for (const e of near.events) kinds.push(e.t);
+      near.events.length = 0;
+    }
+    assert.equal(near.fires[0].done, true);
+    assert.equal(near.army.n, 4); // cleared the band untouched
+    assert.ok(kinds.includes("nearMiss"));
+    assert.equal(near.nearMisses, 1);
+    assert.ok(near.score >= 50);
+
+    const far = createGame(lvl([{ type: "fire", at: 60, side: -1, len: 10 }]), BASE, { n: 4, stacks: 0 });
+    steer(far, 4);
+    runUntil(far, () => far.fires[0].done);
+    far.events.length = 0;
+    assert.equal(far.nearMisses, 0);
+  });
+
+  it("runSpeed follows pace at the start and ramps up late in the level", () => {
+    const s = createGame(lvl([], 200, 1.3), BASE);
+    s.army.dist = 0;
+    assert.equal(runSpeed(s), RUN_SPEED * 1.3);
+    const early = runSpeed(s);
+    s.army.dist = 0.9 * s.level.length;
+    assert.ok(runSpeed(s) > early, `${runSpeed(s)} > ${early}`);
+  });
+
+  it("bandProximity is 0 inside the band and large far away", () => {
+    assert.equal(bandProximity(10, -3, -1), 0);
+    assert.ok(bandProximity(10, 4, -1) > 2);
   });
 });
 

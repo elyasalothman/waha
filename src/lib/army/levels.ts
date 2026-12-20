@@ -29,6 +29,7 @@ export type LevelSpec = {
   length: number;
   boss: BossSpec;
   entities: EntitySpec[];
+  pace?: number;
 };
 
 export function op(s: string): GateOp {
@@ -433,6 +434,7 @@ export function endlessStage(k: number, armyIn: number): LevelSpec {
     id: 100 + k,
     name: `المرحلة ${k}`,
     length,
+    pace: 1 + Math.min(0.3, k * 0.025),
     boss: {
       hp: Math.round(est * 20 * d),
       slam: Math.round(est * 0.07 + 2 * d),

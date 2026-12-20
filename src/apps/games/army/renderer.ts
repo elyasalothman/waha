@@ -6,16 +6,20 @@ import * as THREE from "three";
 import {
   BOSS_GAP,
   LANE,
+  RUN_SPEED,
   VISIBLE_CAP,
+  VOLLEY_CD,
   autopilot,
   createGame,
   fireBand,
   formationRadius,
   progress,
+  runSpeed,
   slot,
   squeeze,
   step,
   steer,
+  tryVolley,
   type GameEvent,
   type GameState,
   type Upgrades,
@@ -51,6 +55,7 @@ const fmt = (n: number) => Math.max(0, Math.round(n)).toString();
 type Particle = { x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; max: number; size: number; r: number; g: number; b: number; grav: number };
 
 class Particles {
+  density = 1;
   readonly points: THREE.Points;
   private ps: Particle[] = [];
   private pos: Float32Array;
@@ -87,7 +92,8 @@ class Particles {
   }
   burst(x: number, y: number, z: number, n: number, color: number, speed: number, size: number, life: number, up = 2, grav = 6) {
     const c = new THREE.Color(color);
-    for (let i = 0; i < n; i++) {
+    const count = Math.max(1, Math.round(n * this.density));
+    for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = speed * (0.4 + Math.random() * 0.8);
       this.emit({ x, y, z, vx: Math.cos(a) * s, vy: up * (0.5 + Math.random()), vz: Math.sin(a) * s, life: life * (0.6 + Math.random() * 0.6), size: size * (0.7 + Math.random() * 0.6), r: c.r, g: c.g, b: c.b, grav });
@@ -146,6 +152,7 @@ export type RendererOptions = {
   onEnd?: (info: EndInfo) => void;
   onProgress?: (p: number, n: number) => void;
   onContextLost?: () => void;
+  onHud?: (h: { score: number; combo: number; volley: number }) => void;
 };
 
 export class ArmyRenderer {
@@ -195,6 +202,8 @@ export class ArmyRenderer {
   private us = new Float32Array(VISIBLE_CAP);
   private vis = 0;
   private enemyPrev = new Map<number, number>();
+  private enemyFx = new Map<number, { flash: number; kb: number; applied: number }>();
+  private fxColor = new THREE.Color(1, 1, 1);
   private cheer = 0;
 
   // arrows
@@ -216,6 +225,12 @@ export class ArmyRenderer {
   private dust: Particles;
   private glow: Particles;
   private shake = 0;
+  private slowT = 0;
+  private baseFov = 46;
+  private densityDropped = false;
+  private hudScore = -1;
+  private hudCombo = -1;
+  private hudVolley = -1;
   private level = new THREE.Group();
   private gates: GateVis[] = [];
   private bows: BowVis[] = [];
@@ -245,6 +260,9 @@ export class ArmyRenderer {
   private dragging = false;
   private dragStartX = 0;
   private dragStartTarget = 0;
+  private downT = 0;
+  private downX = 0;
+  private downY = 0;
   private keys = { l: false, r: false };
 
   constructor(
@@ -423,6 +441,11 @@ export class ArmyRenderer {
     this.shadows = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.9, 0.9).rotateX(-Math.PI / 2), sh, VISIBLE_CAP + ENEMY_CAP);
     this.arrows = new THREE.InstancedMesh(arrowGeo(), new THREE.MeshLambertMaterial({ vertexColors: true }), ARROWS);
     for (let i = 0; i < ARROWS; i++) this.arrows.setColorAt(i, this.arrowWood);
+    // instanceColor starts null; the first setColorAt would create a
+    // zero-filled (black) buffer, so seed every enemy instance to white —
+    // the hit-flash pass later tints individual groups from this base.
+    const white = new THREE.Color(1, 1, 1);
+    for (let i = 0; i < ENEMY_CAP; i++) this.enemyBody.setColorAt(i, white);
     for (const m of [this.shadows, this.armyBody, this.armyBow, this.armyLegs, this.enemyBody, this.enemyLegs, this.arrows]) {
       m.frustumCulled = false;
       m.count = 0;
@@ -439,6 +462,10 @@ export class ArmyRenderer {
     this.ended = false;
     this.endTimer = -1;
     this.cheer = 0;
+    this.slowT = 0;
+    this.hudScore = -1;
+    this.hudCombo = -1;
+    this.hudVolley = -1;
     this.paused = false;
     this.clearLevel();
     this.buildLevel(level);
@@ -475,6 +502,7 @@ export class ArmyRenderer {
     this.hazardSpins = [];
     this.boss = null;
     this.enemyPrev.clear();
+    this.enemyFx.clear();
     this.dust.clear();
     this.glow.clear();
     this.ar.on.fill(0);
@@ -678,6 +706,20 @@ export class ArmyRenderer {
     this.boss = { group, body, blade, door, anim: 0, hit: 0, dead: 0, kind };
   }
 
+  /**
+   * Fire the player's arrow volley. Events pushed by tryVolley land in
+   * s.events outside step(); the loop's next step drains them via
+   * handleEvents (it only clears the array after handling), so they are
+   * never wiped — no immediate drain needed here, and spawnArrow reads
+   * this.vis/ux/uz from the last updateVisuals, which stays valid.
+   */
+  triggerVolley(): boolean {
+    const s = this.state;
+    if (!s || this.demo || this.paused) return false;
+    if (s.phase === "won" || s.phase === "lost") return false;
+    return tryVolley(s);
+  }
+
   // ───────────────────────────── input
   private bindInput() {
     const el = this.host;
@@ -692,6 +734,9 @@ export class ArmyRenderer {
     void width;
   }
   private onDown = (e: PointerEvent) => {
+    this.downT = performance.now();
+    this.downX = e.clientX;
+    this.downY = e.clientY;
     if (!this.state || this.demo) return;
     this.dragging = true;
     this.dragStartX = e.clientX;
@@ -702,11 +747,25 @@ export class ArmyRenderer {
     const w = Math.max(320, this.host.clientWidth);
     steer(this.state, this.dragStartTarget + ((e.clientX - this.dragStartX) / w) * LANE * 2.6);
   };
-  private onUp = () => {
+  private onUp = (e: PointerEvent) => {
+    const wasDragging = this.dragging;
     this.dragging = false;
+    // a quick, near-stationary press is a tap → volley, not a steer drag
+    if (e.type === "pointerup" && wasDragging && !this.demo && !this.paused) {
+      const dtMs = performance.now() - this.downT;
+      const moved = Math.hypot(e.clientX - this.downX, e.clientY - this.downY);
+      if (dtMs < 260 && moved < 14) this.triggerVolley();
+    }
   };
   private onKey = (e: KeyboardEvent) => {
     const down = e.type === "keydown";
+    if (e.key === " " || e.key === "Spacebar") {
+      if (down) {
+        if (this.state && !this.demo) e.preventDefault();
+        if (!e.repeat) this.triggerVolley();
+      }
+      return;
+    }
     if (e.key === "ArrowLeft" || e.key === "a") this.keys.l = down;
     if (e.key === "ArrowRight" || e.key === "d") this.keys.r = down;
   };
@@ -733,9 +792,11 @@ export class ArmyRenderer {
     if (s && !this.paused) {
       if (this.keys.l || this.keys.r) steer(s, s.army.targetX + (this.keys.r ? 1 : -1) * dt * 9);
       if (this.demo) steer(s, autopilot(s, 1));
-      this.acc += dt * this.timeScale;
+      if (this.slowT > 0) this.slowT -= dt;
+      const stepScale = this.timeScale * (this.slowT > 0 ? 0.35 : 1);
+      this.acc += dt * stepScale;
       let steps = 0;
-      const maxSteps = 4 * Math.ceil(this.timeScale);
+      const maxSteps = 4 * Math.ceil(stepScale);
       while (this.acc >= 1 / 60 && steps < maxSteps) {
         step(s, 1 / 60);
         this.handleEvents(s.events);
@@ -760,16 +821,33 @@ export class ArmyRenderer {
     if (this.paused && this.pausedRendered) return;
     if (s) this.updateVisuals(this.paused ? 0 : dt);
     this.renderer.render(this.scene, this.camera);
+    if (s && !this.demo && this.opts.onHud) {
+      const v = Math.max(0, Math.min(1, 1 - s.volleyCd / VOLLEY_CD));
+      const q = Math.round(v * 20);
+      if (s.score !== this.hudScore || s.combo !== this.hudCombo || q !== this.hudVolley) {
+        this.hudScore = s.score;
+        this.hudCombo = s.combo;
+        this.hudVolley = q;
+        this.opts.onHud({ score: s.score, combo: s.combo, volley: v });
+      }
+    }
     this.pausedRendered = this.paused;
   };
 
   private adapt(dt: number) {
     this.frameAvg = this.frameAvg * 0.95 + dt * 0.05;
-    if (++this.frames % 120 === 0 && this.frameAvg > 1 / 42 && this.pr > 1) {
+    if (++this.frames % 120 !== 0) return;
+    if (this.frameAvg > 1 / 42 && this.pr > 1) {
       this.pr = Math.max(1, this.pr - 0.25);
       this.renderer.setPixelRatio(this.pr);
     this.renderer.setClearColor(0xf6ddb2, 1);
       this.resize();
+    } else if (this.pr <= 1 && this.frameAvg > 1 / 38 && !this.densityDropped) {
+      // pixel ratio is already at its floor and frames are still slow:
+      // halve particle density once instead of dropping resolution further
+      this.densityDropped = true;
+      this.dust.density = 0.5;
+      this.glow.density = 0.5;
     }
   }
 
@@ -832,6 +910,7 @@ export class ArmyRenderer {
         case "armyKilled": {
           // dust handled by syncArmy as units disappear
           if (e.reason === "clash") this.shake = Math.max(this.shake, 0.12);
+          if (e.n >= 10) this.slowT = Math.max(this.slowT, 0.45);
           break;
         }
         case "bow": {
@@ -864,6 +943,33 @@ export class ArmyRenderer {
           if (!quiet) this.audio.twang();
           break;
         }
+        case "volley": {
+          for (let i = 0; i < 14; i++) this.spawnArrow(e.tx, e.tdist, e.kind);
+          this.glow.burst(e.tx, 1.4, -e.tdist, 26, PALETTE.gold, 5, 0.8, 0.7, 4, 4);
+          if (!quiet) {
+            this.audio.volley();
+            buzz("medium");
+          }
+          this.shake = Math.max(this.shake, 0.22);
+          break;
+        }
+        case "nearMiss": {
+          this.popup(`نجاة! +${e.bonus}`, s.army.x, 3.4, az, "gold");
+          if (!quiet) {
+            buzz("light");
+            this.audio.coin();
+          }
+          break;
+        }
+        case "comboUp": {
+          this.popup(`سلسلة ×${e.combo}`, s.army.x, 3.9, az, "gold");
+          if (!quiet) buzz("light");
+          break;
+        }
+        case "comboLost": {
+          this.popup("انقطعت السلسلة", s.army.x, 3.2, az, "bad");
+          break;
+        }
         case "bossArrive": {
           if (!quiet) buzz("medium");
           break;
@@ -888,10 +994,12 @@ export class ArmyRenderer {
             }
           }
           if (!quiet) buzz("heavy", 120);
+          if (e.killed >= 8) this.slowT = Math.max(this.slowT, 0.4);
           if (e.killed > 0) this.popup(`−${fmt(e.killed)}`, s.army.x, 3.4, az, "bad");
           break;
         }
         case "won": {
+          this.slowT = Math.max(this.slowT, 0.8);
           this.cheer = 0.001;
           if (this.boss) this.boss.dead = 0.001;
           const bz = -(s.level.length + BOSS_GAP);
@@ -1007,6 +1115,15 @@ export class ArmyRenderer {
     this.camera.position.set(this.camPos.x + (Math.random() - 0.5) * sh, this.camPos.y + (Math.random() - 0.5) * sh, this.camPos.z);
     this.camera.lookAt(this.camLook);
 
+    // FOV speed kick: widen slightly as the army runs faster / combo climbs
+    const kick = this.demo ? 0 : (runSpeed(s) / RUN_SPEED - 1) * 60 + (s.combo - 1) * 0.8;
+    const targetFov = this.baseFov + kick;
+    if (Math.abs(this.camera.fov - targetFov) > 0.05) {
+      this.camera.fov += (targetFov - this.camera.fov) * Math.min(1, dt * 3);
+      this.camera.updateProjectionMatrix();
+      this.pScale.value = (this.hostH * this.pr) / (2 * Math.tan((this.camera.fov * Math.PI) / 360));
+    }
+
     // world follow
     const cz = this.camera.position.z;
     this.floor.position.z = cz - 110;
@@ -1067,13 +1184,21 @@ export class ArmyRenderer {
     // enemies
     let ei = 0;
     let li = 0;
+    let enemyColorDirty = false;
     for (const e of s.enemies) {
       const prev = this.enemyPrev.get(e.id) ?? Math.min(GROUP_VIS, e.start);
       const show = e.dead ? 0 : Math.min(GROUP_VIS, e.count);
       const ez = -e.at;
       const ahead = az - ez;
+      let fx = this.enemyFx.get(e.id);
       if (show < prev) {
         const lost = prev - show;
+        if (!fx) {
+          fx = { flash: 0, kb: 0, applied: 0 };
+          this.enemyFx.set(e.id, fx);
+        }
+        fx.flash = 1;
+        fx.kb = Math.min(1, fx.kb + 0.25 + lost * 0.04);
         const every = Math.max(1, Math.floor(lost / 10));
         const esq = squeeze(Math.max(1, e.count), e.x);
         for (let i = show; i < prev; i += every) {
@@ -1084,15 +1209,25 @@ export class ArmyRenderer {
           this.glow.burst(x, 0.8, z, 2, 0xff4a3a, 2.5, 0.5, 0.4, 3, 6);
         }
       }
+      if (fx) {
+        fx.flash = Math.max(0, fx.flash - dt * 5);
+        fx.kb = Math.max(0, fx.kb - dt * 2.4);
+        if (e.dead && fx.flash === 0 && fx.kb === 0) {
+          this.enemyFx.delete(e.id);
+          fx = undefined;
+        }
+      }
       this.enemyPrev.set(e.id, show);
       if (show === 0 || ahead > 130 || ahead < -20) continue;
       const esq = squeeze(e.count, e.x);
       const marching = e.awake && s.clashWith !== e.id;
+      const kbZ = fx ? fx.kb * 0.7 : 0;
+      const groupStart = ei;
       for (let i = 0; i < show && ei < ENEMY_CAP; i++) {
         const p = slot(i);
         const ph = t * 9 + i * 2.1;
         const x = e.x + p.x * esq;
-        const z = ez - p.z * (1 + Math.max(0, formationRadius(e.count) - (LANE - 0.4)) * 0.25);
+        const z = ez - p.z * (1 + Math.max(0, formationRadius(e.count) - (LANE - 0.4)) * 0.25) - kbZ;
         const fight = s.clashWith === e.id ? Math.sin(t * 20 + i) * 0.12 : 0;
         this.dummy.position.set(x, (marching ? Math.abs(Math.sin(ph)) * 0.07 : 0) + Math.abs(fight), z);
         this.dummy.rotation.set(fight, Math.PI, 0);
@@ -1112,6 +1247,12 @@ export class ArmyRenderer {
         if (si < VISIBLE_CAP + ENEMY_CAP) this.shadows.setMatrixAt(si++, this.dummy.matrix);
         ei++;
       }
+      if (fx && Math.abs(fx.flash - fx.applied) > 0.03) {
+        this.fxColor.setRGB(1, 1 - 0.55 * fx.flash, 1 - 0.78 * fx.flash);
+        for (let j = groupStart; j < ei; j++) this.enemyBody.setColorAt(j, this.fxColor);
+        fx.applied = fx.flash;
+        enemyColorDirty = true;
+      }
       // label
       const lab = this.enemyLabel(li++);
       this.place(lab, e.x, 2.2 + formationRadius(e.count) * 0.15, ez - formationRadius(e.count) * 0.3);
@@ -1122,6 +1263,7 @@ export class ArmyRenderer {
     this.enemyBody.count = ei;
     this.enemyLegs.count = ei * 2;
     this.enemyBody.instanceMatrix.needsUpdate = true;
+    if (enemyColorDirty && this.enemyBody.instanceColor) this.enemyBody.instanceColor.needsUpdate = true;
     this.enemyLegs.instanceMatrix.needsUpdate = true;
     this.shadows.count = si;
     this.shadows.instanceMatrix.needsUpdate = true;
@@ -1362,7 +1504,8 @@ export class ArmyRenderer {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     // keep the bridge filling a portrait phone; widen FOV on narrow screens
-    this.camera.fov = w / h < 0.6 ? 54 : 46;
+    this.baseFov = w / h < 0.6 ? 54 : 46;
+    this.camera.fov = this.baseFov;
     this.camera.updateProjectionMatrix();
     this.pScale.value = (h * this.pr) / (2 * Math.tan((this.camera.fov * Math.PI) / 360));
   }

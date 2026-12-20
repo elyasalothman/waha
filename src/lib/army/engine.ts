@@ -65,6 +65,10 @@ export type GameEvent =
   | { t: "bossArrive" }
   | { t: "bossHit"; dmg: number }
   | { t: "slam"; killed: number }
+  | { t: "volley"; n: number; tx: number; tdist: number; kind: "enemy" | "grow" | "boss" }
+  | { t: "nearMiss"; kind: "fire" | HazardKind; bonus: number }
+  | { t: "comboUp"; combo: number }
+  | { t: "comboLost" }
   | { t: "won" }
   | { t: "lost" };
 
@@ -87,6 +91,12 @@ export type GameState = {
   clashAcc: number;
   dmgAcc: number;
   killed: number;
+  score: number;
+  comboHeat: number;
+  combo: number;
+  bestCombo: number;
+  nearMisses: number;
+  volleyCd: number;
   events: GameEvent[];
   rateMult: number;
 };
@@ -139,9 +149,21 @@ export function createGame(level: LevelSpec, u: Upgrades, carry?: { n: number; s
     clashAcc: 0,
     dmgAcc: 0,
     killed: 0,
+    score: 0,
+    comboHeat: 0,
+    combo: 1,
+    bestCombo: 1,
+    nearMisses: 0,
+    volleyCd: 0,
     events: [],
     rateMult: rateMultFor(u),
   };
+}
+
+/** Current run speed: level pace, plus a ramp over the last three quarters. */
+export function runSpeed(s: GameState): number {
+  const ramp = Math.max(0, Math.min(1, (s.army.dist / s.level.length - 0.25) / 0.75));
+  return RUN_SPEED * (s.level.pace ?? 1) * (1 + 0.22 * ramp);
 }
 
 /** Shots per second for the whole army (the back rows can only lob a few). */
@@ -160,10 +182,28 @@ export function steer(s: GameState, x: number) {
   s.army.targetX = Math.max(-m, Math.min(m, x));
 }
 
+/** Score kills and feed the combo heat; crossing a tier raises the multiplier. */
+function awardKills(s: GameState, k: number) {
+  if (k <= 0) return;
+  s.score += 10 * k * s.combo;
+  s.comboHeat += k;
+  const tier = 1 + Math.min(4, Math.floor(s.comboHeat / 10));
+  if (tier > s.combo) {
+    s.combo = tier;
+    s.bestCombo = Math.max(s.bestCombo, tier);
+    s.events.push({ t: "comboUp", combo: tier });
+  } else {
+    s.combo = tier;
+  }
+}
+
 function kill(s: GameState, n: number, reason: "clash" | "fire" | "slam" | HazardKind) {
   if (!Number.isFinite(n)) return;
   const k = Math.min(s.army.n, Math.max(0, Math.round(n)));
   if (k <= 0) return;
+  if (s.combo > 1) s.events.push({ t: "comboLost" });
+  s.comboHeat = 0;
+  s.combo = 1;
   s.army.n -= k;
   s.events.push({ t: "armyKilled", n: k, reason });
 }
@@ -180,6 +220,11 @@ export function step(s: GameState, dt: number) {
   s.time += dt;
   const a = s.army;
 
+  // combo heat cools off (silently — no event on decay); volley recharges
+  s.comboHeat = Math.max(0, s.comboHeat - 4 * dt);
+  s.combo = 1 + Math.min(4, Math.floor(s.comboHeat / 10));
+  s.volleyCd = Math.max(0, s.volleyCd - dt);
+
   // steering: ease toward target
   const maxX = maxArmyX(a.n);
   a.targetX = Math.max(-maxX, Math.min(maxX, a.targetX));
@@ -195,7 +240,7 @@ export function step(s: GameState, dt: number) {
   // movement
   const stopLine = s.level.length;
   if (s.phase === "run") {
-    let speed = RUN_SPEED;
+    let speed = runSpeed(s);
     const next = a.dist + speed * dt;
     // clash detection: enemy front within formation radius
     const r = formationRadius(a.n);
@@ -236,6 +281,7 @@ export function step(s: GameState, dt: number) {
         s.clashAcc -= hit;
         e.count -= hit;
         s.killed += hit;
+        awardKills(s, hit);
         s.events.push({ t: "enemyKilled", id: e.id, n: hit });
         kill(s, hit, "clash");
       }
@@ -259,6 +305,7 @@ export function step(s: GameState, dt: number) {
       s.events.push({ t: "slam", killed });
     }
     if (b.hp <= 0) {
+      s.score += 500 * s.combo;
       s.phase = "won";
       s.events.push({ t: "won" });
     }
@@ -282,6 +329,7 @@ function crossings(s: GameState, prev: number, now: number) {
     g.picked = side;
     const before = a.n;
     setN(s, applyOp(a.n, o));
+    if (a.n > before) s.score += 30 * s.combo;
     s.events.push({ t: "gate", id: g.id, side, good: isGood(o), before, after: a.n });
   }
   for (const w of s.grows) {
@@ -291,6 +339,7 @@ function crossings(s: GameState, prev: number, now: number) {
     if (side !== w.side) continue;
     const before = a.n;
     setN(s, Math.min(ARMY_CAP, a.n + w.value));
+    s.score += 20 * s.combo;
     s.events.push({ t: "gate", id: w.id, side, good: true, before, after: a.n });
   }
   for (const b of s.bows) {
@@ -299,6 +348,7 @@ function crossings(s: GameState, prev: number, now: number) {
     if (Math.abs(a.x - bx) <= 1.6 + formationRadius(a.n) * 0.5) {
       b.taken = true;
       a.stacks = Math.min(3, a.stacks + 1);
+      s.score += 40 * s.combo;
       s.events.push({ t: "bow", id: b.id, stacks: a.stacks });
     }
   }
@@ -306,6 +356,12 @@ function crossings(s: GameState, prev: number, now: number) {
     if (f.done || f.at > now || f.at < prev) continue;
     f.done = true;
     const killed = fireLosses(a.n, a.x, f.side);
+    if (killed === 0 && bandProximity(a.n, a.x, f.side) <= 1.1) {
+      const bonus = 50 * s.combo;
+      s.score += bonus;
+      s.nearMisses++;
+      s.events.push({ t: "nearMiss", kind: "fire", bonus });
+    }
     kill(s, killed, "fire");
     s.events.push({ t: "fire", id: f.id, killed });
   }
@@ -313,6 +369,12 @@ function crossings(s: GameState, prev: number, now: number) {
     if (h.done || h.at > now || h.at < prev) continue;
     h.done = true;
     const killed = hazardLosses(a.n, a.x, h.side);
+    if (killed === 0 && bandProximity(a.n, a.x, h.side) <= 1.1) {
+      const bonus = 50 * s.combo;
+      s.score += bonus;
+      s.nearMisses++;
+      s.events.push({ t: "nearMiss", kind: h.kind, bonus });
+    }
     kill(s, killed, h.kind);
     s.events.push({ t: "hazard", id: h.id, kind: h.kind, killed });
   }
@@ -337,6 +399,24 @@ export function hazardLosses(n: number, x: number, side: Side): number {
   return fireLosses(n, x, side);
 }
 
+/**
+ * Closest distance from any shown soldier's world x to the fire band for
+ * `side` (0 when a soldier stands inside it). Mirrors fireLosses' geometry.
+ */
+export function bandProximity(n: number, x: number, side: Side): number {
+  if (!(n > 0)) return Infinity;
+  const [lo, hi] = fireBand(side);
+  const shown = Math.min(n, VISIBLE_CAP);
+  const sq = squeeze(n, x);
+  let best = Infinity;
+  for (let i = 0; i < shown; i++) {
+    const px = x + slot(i).x * sq;
+    const d = px < lo ? lo - px : px > hi ? px - hi : 0;
+    if (d < best) best = d;
+  }
+  return best;
+}
+
 function sideSurvival(s: GameState, side: -1 | 1, from: number, until: number): number {
   let keep = 1;
   for (const h of s.hazards) {
@@ -349,16 +429,18 @@ function sideSurvival(s: GameState, side: -1 | 1, from: number, until: number): 
   return keep;
 }
 
-function shoot(s: GameState, dt: number) {
+type Target = { kind: "enemy" | "grow" | "boss"; dist: number; x: number; ref: RtEnemy | RtGrow | null };
+
+/** Shared target priority for shoot() and tryVolley(): nearest living enemy,
+ * else a grow on the army's side below max, else the boss during its phase. */
+function pickTarget(s: GameState, range: number): Target | null {
   const a = s.army;
-  if (a.n <= 0) return;
-  // pick a target
-  let target: { kind: "enemy" | "grow" | "boss"; dist: number; x: number; ref: RtEnemy | RtGrow | null } | null = null;
+  let target: Target | null = null;
   let best = Infinity;
   for (const e of s.enemies) {
     if (e.dead) continue;
     const d = e.at - a.dist;
-    if (d > -2 && d < RANGE && d < best) {
+    if (d > -2 && d < range && d < best) {
       best = d;
       target = { kind: "enemy", dist: e.at, x: e.x, ref: e };
     }
@@ -368,7 +450,7 @@ function shoot(s: GameState, dt: number) {
     for (const w of s.grows) {
       if (w.used || w.side !== side || w.value >= w.max) continue;
       const d = w.at - a.dist;
-      if (d > 2 && d < RANGE && d < best) {
+      if (d > 2 && d < range && d < best) {
         best = d;
         target = { kind: "grow", dist: w.at, x: w.side * 2.5, ref: w };
       }
@@ -377,6 +459,13 @@ function shoot(s: GameState, dt: number) {
   if (!target && s.boss.hp > 0 && s.phase === "boss") {
     target = { kind: "boss", dist: s.boss.at, x: 0, ref: null };
   }
+  return target;
+}
+
+function shoot(s: GameState, dt: number) {
+  const a = s.army;
+  if (a.n <= 0) return;
+  const target = pickTarget(s, RANGE);
   if (!target) {
     s.shotAcc = 0;
     return;
@@ -395,7 +484,62 @@ function shoot(s: GameState, dt: number) {
     if (k > 0) {
       e.count -= k;
       s.killed += k;
+      awardKills(s, k);
       s.events.push({ t: "enemyKilled", id: e.id, n: k });
+    }
+    if (e.count <= 0 && !e.dead) {
+      e.dead = true;
+      if (s.clashWith === e.id) {
+        s.clashWith = null;
+        s.events.push({ t: "clashEnd", id: e.id, won: true });
+        if (s.phase === "clash") s.phase = "run";
+      }
+    }
+  } else if (target.kind === "grow") {
+    const w = target.ref as RtGrow;
+    w.acc += dmg;
+    let grew = false;
+    while (w.acc >= w.hp && w.value < w.max) {
+      w.acc -= w.hp;
+      w.value++;
+      grew = true;
+    }
+    if (grew) s.events.push({ t: "grow", id: w.id, value: w.value });
+    else s.events.push({ t: "growHit", id: w.id, value: w.value });
+  } else {
+    s.boss.hp = Math.max(0, s.boss.hp - dmg);
+    s.score += Math.floor(dmg);
+    s.events.push({ t: "bossHit", dmg });
+  }
+}
+
+export const VOLLEY_CD = 5;
+
+/** Damage of one volley: a burst that scales with bows and army size. */
+export function volleyDamage(s: GameState): number {
+  return (16 + 10 * s.army.stacks + Math.floor(Math.min(s.army.n, 150) / 6)) * damagePerShot(s);
+}
+
+/**
+ * The player's active ability: one heavy burst at the same target shoot()
+ * would pick, reaching a little further. Returns false (and consumes no
+ * cooldown) when on cooldown, finished, or nothing is in reach.
+ */
+export function tryVolley(s: GameState): boolean {
+  if (s.volleyCd > 0 || s.phase === "won" || s.phase === "lost") return false;
+  const target = pickTarget(s, RANGE + 10);
+  if (!target) return false;
+  const dmg = volleyDamage(s);
+  s.volleyCd = VOLLEY_CD;
+  s.events.push({ t: "volley", n: Math.ceil(dmg), tx: target.x, tdist: target.dist, kind: target.kind });
+  if (target.kind === "enemy") {
+    const e = target.ref as RtEnemy;
+    const kills = Math.min(e.count, Math.floor(dmg));
+    if (kills > 0) {
+      e.count -= kills;
+      s.killed += kills;
+      awardKills(s, kills);
+      s.events.push({ t: "enemyKilled", id: e.id, n: kills });
     }
     if (e.count <= 0 && !e.dead) {
       e.dead = true;
@@ -420,6 +564,7 @@ function shoot(s: GameState, dt: number) {
     s.boss.hp = Math.max(0, s.boss.hp - dmg);
     s.events.push({ t: "bossHit", dmg });
   }
+  return true;
 }
 
 /** Fraction of the level run so far (0..1), boss counts as the last 10%. */
@@ -504,6 +649,7 @@ export function simulate(level: LevelSpec, u: Upgrades, skill = 1, carry?: { n: 
   let guard = 0;
   while (s.phase !== "won" && s.phase !== "lost" && guard++ < 60 * 400) {
     steer(s, autopilot(s, skill));
+    tryVolley(s);
     step(s, 1 / 60);
     s.events.length = 0;
   }

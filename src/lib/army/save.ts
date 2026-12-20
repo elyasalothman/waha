@@ -9,6 +9,8 @@ export type ArmySave = {
   upgrades: Upgrades;
   endlessBest: number;
   bestArmy: number;
+  bestScore: number;
+  endlessBestScore: number;
 };
 
 export const UPGRADE_MAX: Record<keyof Upgrades, number> = { start: 20, rate: 15, income: 10 };
@@ -20,7 +22,7 @@ export function upgradeCost(kind: keyof Upgrades, level: number): number {
 }
 
 export function emptySave(): ArmySave {
-  return { coins: 0, unlocked: 1, upgrades: { start: 0, rate: 0, income: 0 }, endlessBest: 0, bestArmy: 0 };
+  return { coins: 0, unlocked: 1, upgrades: { start: 0, rate: 0, income: 0 }, endlessBest: 0, bestArmy: 0, bestScore: 0, endlessBestScore: 0 };
 }
 
 const int = (v: unknown, lo: number, hi: number, d: number) => {
@@ -43,6 +45,8 @@ export function parseSave(raw: string | null): ArmySave {
       },
       endlessBest: int(j.endlessBest, 0, 1e6, 0),
       bestArmy: int(j.bestArmy, 0, 1e6, 0),
+      bestScore: int(j.bestScore, 0, 1e9, 0),
+      endlessBestScore: int(j.endlessBestScore, 0, 1e9, 0),
     };
   } catch {
     return d;

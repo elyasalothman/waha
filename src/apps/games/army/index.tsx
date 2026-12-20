@@ -10,7 +10,7 @@ import { FlatArmy } from "./flat";
 import "./army.css";
 
 type Screen = "menu" | "levels" | "upgrades" | "play" | "pause" | "result";
-type Result = { won: boolean; levelId: number; name: string; coins: number; survivors: number; progress: number; endless: boolean; stage: number };
+type Result = { won: boolean; levelId: number; name: string; coins: number; survivors: number; progress: number; endless: boolean; stage: number; score: number; bestCombo: number; nearMisses: number; newBest: boolean };
 
 const n = (x: number) => Math.max(0, Math.round(x)).toString();
 
@@ -22,6 +22,9 @@ export function ArmyApp() {
   const hostRef = useRef<HTMLDivElement>(null);
   const labelsRef = useRef<HTMLDivElement>(null);
   const progRef = useRef<HTMLDivElement>(null);
+  const scoreRef = useRef<HTMLSpanElement>(null);
+  const comboRef = useRef<HTMLDivElement>(null);
+  const volleyBtnRef = useRef<HTMLButtonElement>(null);
   const rendererRef = useRef<ArmyRenderer | FlatArmy | null>(null);
   const audioRef = useRef<ArmyAudio | null>(null);
   const saveRef = useRef<ArmySave>(loadSave());
@@ -41,6 +44,25 @@ export function ArmyApp() {
     setSave(next);
   }, []);
 
+  // Per-frame HUD feed from the renderer: write straight to the DOM refs, never setState.
+  const onHud = useCallback((h: { score: number; combo: number; volley: number }) => {
+    if (scoreRef.current) scoreRef.current.textContent = n(h.score);
+    const comboEl = comboRef.current;
+    if (comboEl) {
+      const show = h.combo > 1;
+      comboEl.style.opacity = show ? "1" : "0";
+      comboEl.style.transform = show ? "scale(1)" : "scale(0.7)";
+      if (show) comboEl.textContent = `×${n(h.combo)}`;
+    }
+    const btn = volleyBtnRef.current;
+    if (btn) {
+      const v = Math.max(0, Math.min(1, h.volley));
+      btn.style.background = `conic-gradient(rgba(242, 182, 50, 0.92) ${v * 360}deg, rgba(30, 20, 10, 0.55) 0deg)`;
+      btn.classList.toggle("ready", v >= 1);
+      btn.setAttribute("aria-disabled", v >= 1 ? "false" : "true");
+    }
+  }, []);
+
   const showToast = useCallback((t: string) => {
     setToast(t);
     window.setTimeout(() => setToast((cur) => (cur === t ? null : cur)), 1400);
@@ -51,11 +73,13 @@ export function ArmyApp() {
       const s = saveRef.current;
       const p = playRef.current;
       const coins = coinsFor(state, s.upgrades);
-      let next: ArmySave = { ...s, coins: s.coins + coins, bestArmy: Math.max(s.bestArmy, state.army.peak) };
+      const score = state.score;
+      const newBest = score > s.bestScore && score > 0;
+      let next: ArmySave = { ...s, coins: s.coins + coins, bestArmy: Math.max(s.bestArmy, state.army.peak), bestScore: Math.max(s.bestScore, score) };
       if (p.endless) {
         if (won) {
           // endless: carry the army straight into the next stage
-          next = { ...next, endlessBest: Math.max(next.endlessBest, p.stage) };
+          next = { ...next, endlessBest: Math.max(next.endlessBest, p.stage), endlessBestScore: Math.max(next.endlessBestScore, score) };
           commit(next);
           p.stage += 1;
           const lvl = endlessStage(p.stage, state.army.n);
@@ -64,7 +88,7 @@ export function ArmyApp() {
           showToast(`المرحلة ${p.stage} · +${n(coins)}`);
           return;
         }
-        next = { ...next, endlessBest: Math.max(next.endlessBest, p.stage - 1) };
+        next = { ...next, endlessBest: Math.max(next.endlessBest, p.stage - 1), endlessBestScore: Math.max(next.endlessBestScore, score) };
       } else if (won) {
         next = { ...next, unlocked: Math.max(next.unlocked, Math.min(LEVELS.length + 1, p.levelId + 1)) };
       }
@@ -79,6 +103,10 @@ export function ArmyApp() {
         progress: Math.round(Math.min(1, state.army.dist / state.level.length) * 100),
         endless: p.endless,
         stage: p.stage,
+        score,
+        bestCombo: state.bestCombo,
+        nearMisses: state.nearMisses,
+        newBest,
       });
       setScreen("result");
     },
@@ -102,6 +130,7 @@ export function ArmyApp() {
         onProgress: (p) => {
           if (progRef.current) progRef.current.style.width = `${Math.round(p * 100)}%`;
         },
+        onHud,
       });
       } catch {
         r = new FlatArmy(host, labels, audio, {
@@ -109,6 +138,7 @@ export function ArmyApp() {
           onProgress: (p) => {
             if (progRef.current) progRef.current.style.width = `${Math.round(p * 100)}%`;
           },
+          onHud,
         });
       }
     } catch {
@@ -179,6 +209,28 @@ export function ArmyApp() {
     setScreen(p ? "pause" : "play");
   };
 
+  // Keyboard: R = instant restart (result / pause), Escape = pause / resume.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.key === "Escape") {
+        if (screen === "play") pause(true);
+        else if (screen === "pause") pause(false);
+        return;
+      }
+      if (e.key === "r" || e.key === "R") {
+        if (screen === "result" && result) {
+          if (result.endless) start(LEVELS.length + 1);
+          else start(result.levelId);
+        } else if (screen === "pause") {
+          start(playRef.current.levelId);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [screen, result, start, pause]);
+
   const toggleMute = () => {
     const a = audioRef.current;
     if (!a) return;
@@ -223,16 +275,37 @@ export function ArmyApp() {
               <Coin />
               {n(save.coins)}
             </span>
+            <span className="army-chip army-score">
+              نقاط
+              <span ref={scoreRef} dir="ltr">0</span>
+            </span>
           </div>
           <div className="army-progress" aria-hidden>
             <div ref={progRef} style={{ width: "0%" }} />
           </div>
+          <div ref={comboRef} className="army-combo" aria-hidden style={{ opacity: 0 }} />
           {hint && (
             <div className="army-hint">
               <span className="army-hand" aria-hidden>👆</span>
-              اسحب يمينًا ويسارًا لقيادة جيشك
+              اسحب يمينًا ويسارًا للقيادة، وانقر لإطلاق وابل السهام
             </div>
           )}
+          <div className="army-volley-wrap">
+            <button
+              type="button"
+              ref={volleyBtnRef}
+              className="army-volley"
+              aria-label="إطلاق وابل السهام"
+              aria-disabled="true"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                rendererRef.current?.triggerVolley();
+              }}
+            >
+              <Crosshair className="size-7" />
+            </button>
+            <span className="army-volley__label">وابل</span>
+          </div>
         </div>
       )}
       {toast && <div className="army-toast">{toast}</div>}
@@ -279,11 +352,14 @@ export function ArmyApp() {
                   type="button"
                   className="army-btn army-btn--gold"
                   style={{ marginTop: "0.7rem" }}
-                  disabled={save.unlocked <= LEVELS.length}
                   onClick={() => start(LEVELS.length + 1)}
                 >
-                  {save.unlocked > LEVELS.length ? <InfinityIcon className="size-5" /> : <Lock className="size-4" />}
-                  {save.unlocked > LEVELS.length ? `الوضع اللانهائي${save.endlessBest ? ` · أفضل ${n(save.endlessBest)}` : ""}` : `اللانهائي يُفتح بعد المرحلة ${LEVELS.length}`}
+                  <InfinityIcon className="size-5" />
+                  {save.endlessBestScore > 0
+                    ? `تحدي النقاط · أفضل ${n(save.endlessBestScore)}`
+                    : save.endlessBest > 0
+                      ? `تحدي النقاط · وصلت للمرحلة ${n(save.endlessBest)}`
+                      : "تحدي النقاط اللانهائي"}
                 </button>
               </div>
             </>
@@ -395,6 +471,7 @@ export function ArmyApp() {
             <p style={{ textAlign: "center", margin: 0, color: "#7a5a35", fontWeight: 700 }}>
               {result.endless ? `وصلت إلى المرحلة ${n(result.stage)} في الوضع اللانهائي` : `المرحلة ${result.levelId} · ${result.name}`}
             </p>
+            {result.newBest && <div className="army-newbest">رقم قياسي جديد!</div>}
             <div className="army-stats">
               <div className="army-stat">
                 <b dir="ltr">+{n(result.coins)}</b>
@@ -403,6 +480,20 @@ export function ArmyApp() {
               <div className="army-stat">
                 <b dir="ltr">{result.won ? n(result.survivors) : `${n(result.progress)}%`}</b>
                 <span>{result.won ? "رماة نجوا" : "من الطريق"}</span>
+              </div>
+            </div>
+            <div className="army-stats army-stats--score">
+              <div className="army-stat">
+                <b dir="ltr">{n(result.score)}</b>
+                <span>النقاط</span>
+              </div>
+              <div className="army-stat">
+                <b dir="ltr">×{n(result.bestCombo)}</b>
+                <span>أفضل سلسلة</span>
+              </div>
+              <div className="army-stat">
+                <b dir="ltr">{n(result.nearMisses)}</b>
+                <span>نجات قريبة</span>
               </div>
             </div>
             {result.won && !result.endless && result.levelId < LEVELS.length ? (

@@ -19,6 +19,8 @@ type Opts = {
   onEnd: (info: { state: GameState; won: boolean }) => void;
   onContextLost?: () => void;
   onProgress?: (p: number) => void;
+  /** HUD feed (score/combo/volley) — the 2D fallback has no volley, so it is accepted and ignored. */
+  onHud?: (h: { score: number; combo: number; volley: number }) => void;
 };
 
 export class FlatArmy {
@@ -86,6 +88,11 @@ export class FlatArmy {
 
   setPaused(p: boolean) {
     this.paused = p;
+  }
+
+  /** The 2D fallback has no arrow volley. */
+  triggerVolley() {
+    return false;
   }
 
   dispose() {
