@@ -46,6 +46,7 @@ import { Route as WorshipRouteImport } from './routes/worship'
 import { Route as ApiAgentRouteImport } from './routes/api.agent'
 import { Route as ApiAnalystsRouteImport } from './routes/api.analysts'
 import { Route as ApiAuthStatusRouteImport } from './routes/api.auth-status'
+import { Route as ApiBookOpenRouteImport } from './routes/api.book-open'
 import { Route as ApiBooksRouteImport } from './routes/api.books'
 import { Route as ApiHissatiProgressRouteImport } from './routes/api.hissati-progress'
 import { Route as ApiHomeWeatherRouteImport } from './routes/api.home-weather'
@@ -57,6 +58,7 @@ import { Route as ApiServiceDataRouteImport } from './routes/api.service-data'
 import { Route as ApiTodayRouteImport } from './routes/api.today'
 import { Route as AppIdRouteImport } from './routes/app.$id'
 import { Route as BooksAlhajdaRouteImport } from './routes/books_.alhajda'
+import { Route as BooksAlhajdaLegacyRouteImport } from './routes/books_.alhajda-legacy'
 import { Route as BooksTradingGuideRouteImport } from './routes/books_.trading-guide'
 import { Route as ForumIndexRouteImport } from './routes/forum.index'
 import { Route as ForumBoardRouteImport } from './routes/forum.$board'
@@ -256,6 +258,11 @@ const ApiAuthStatusRoute = ApiAuthStatusRouteImport.update({
   path: '/api/auth-status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBookOpenRoute = ApiBookOpenRouteImport.update({
+  id: '/api/book-open',
+  path: '/api/book-open',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBooksRoute = ApiBooksRouteImport.update({
   id: '/api/books',
   path: '/api/books',
@@ -309,6 +316,11 @@ const AppIdRoute = AppIdRouteImport.update({
 const BooksAlhajdaRoute = BooksAlhajdaRouteImport.update({
   id: '/books_/alhajda',
   path: '/books/alhajda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BooksAlhajdaLegacyRoute = BooksAlhajdaLegacyRouteImport.update({
+  id: '/books_/alhajda-legacy',
+  path: '/books/alhajda-legacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BooksTradingGuideRoute = BooksTradingGuideRouteImport.update({
@@ -415,6 +427,7 @@ export interface FileRoutesByFullPath {
   '/api/agent': typeof ApiAgentRoute
   '/api/analysts': typeof ApiAnalystsRoute
   '/api/auth-status': typeof ApiAuthStatusRoute
+  '/api/book-open': typeof ApiBookOpenRoute
   '/api/books': typeof ApiBooksRoute
   '/api/hissati-progress': typeof ApiHissatiProgressRoute
   '/api/home-weather': typeof ApiHomeWeatherRoute
@@ -426,6 +439,7 @@ export interface FileRoutesByFullPath {
   '/api/today': typeof ApiTodayRoute
   '/app/$id': typeof AppIdRoute
   '/books/alhajda': typeof BooksAlhajdaRoute
+  '/books/alhajda-legacy': typeof BooksAlhajdaLegacyRoute
   '/books/trading-guide': typeof BooksTradingGuideRoute
   '/forum/$board': typeof ForumBoardRouteWithChildren
   '/play/$game': typeof PlayGameRoute
@@ -477,6 +491,7 @@ export interface FileRoutesByTo {
   '/api/agent': typeof ApiAgentRoute
   '/api/analysts': typeof ApiAnalystsRoute
   '/api/auth-status': typeof ApiAuthStatusRoute
+  '/api/book-open': typeof ApiBookOpenRoute
   '/api/books': typeof ApiBooksRoute
   '/api/hissati-progress': typeof ApiHissatiProgressRoute
   '/api/home-weather': typeof ApiHomeWeatherRoute
@@ -488,6 +503,7 @@ export interface FileRoutesByTo {
   '/api/today': typeof ApiTodayRoute
   '/app/$id': typeof AppIdRoute
   '/books/alhajda': typeof BooksAlhajdaRoute
+  '/books/alhajda-legacy': typeof BooksAlhajdaLegacyRoute
   '/books/trading-guide': typeof BooksTradingGuideRoute
   '/play/$game': typeof PlayGameRoute
   '/pro/$id': typeof ProIdRoute
@@ -540,6 +556,7 @@ export interface FileRoutesById {
   '/api/agent': typeof ApiAgentRoute
   '/api/analysts': typeof ApiAnalystsRoute
   '/api/auth-status': typeof ApiAuthStatusRoute
+  '/api/book-open': typeof ApiBookOpenRoute
   '/api/books': typeof ApiBooksRoute
   '/api/hissati-progress': typeof ApiHissatiProgressRoute
   '/api/home-weather': typeof ApiHomeWeatherRoute
@@ -551,6 +568,7 @@ export interface FileRoutesById {
   '/api/today': typeof ApiTodayRoute
   '/app/$id': typeof AppIdRoute
   '/books_/alhajda': typeof BooksAlhajdaRoute
+  '/books_/alhajda-legacy': typeof BooksAlhajdaLegacyRoute
   '/books_/trading-guide': typeof BooksTradingGuideRoute
   '/forum/$board': typeof ForumBoardRouteWithChildren
   '/play/$game': typeof PlayGameRoute
@@ -605,6 +623,7 @@ export interface FileRouteTypes {
     | '/api/agent'
     | '/api/analysts'
     | '/api/auth-status'
+    | '/api/book-open'
     | '/api/books'
     | '/api/hissati-progress'
     | '/api/home-weather'
@@ -616,6 +635,7 @@ export interface FileRouteTypes {
     | '/api/today'
     | '/app/$id'
     | '/books/alhajda'
+    | '/books/alhajda-legacy'
     | '/books/trading-guide'
     | '/forum/$board'
     | '/play/$game'
@@ -667,6 +687,7 @@ export interface FileRouteTypes {
     | '/api/agent'
     | '/api/analysts'
     | '/api/auth-status'
+    | '/api/book-open'
     | '/api/books'
     | '/api/hissati-progress'
     | '/api/home-weather'
@@ -678,6 +699,7 @@ export interface FileRouteTypes {
     | '/api/today'
     | '/app/$id'
     | '/books/alhajda'
+    | '/books/alhajda-legacy'
     | '/books/trading-guide'
     | '/play/$game'
     | '/pro/$id'
@@ -729,6 +751,7 @@ export interface FileRouteTypes {
     | '/api/agent'
     | '/api/analysts'
     | '/api/auth-status'
+    | '/api/book-open'
     | '/api/books'
     | '/api/hissati-progress'
     | '/api/home-weather'
@@ -740,6 +763,7 @@ export interface FileRouteTypes {
     | '/api/today'
     | '/app/$id'
     | '/books_/alhajda'
+    | '/books_/alhajda-legacy'
     | '/books_/trading-guide'
     | '/forum/$board'
     | '/play/$game'
@@ -793,6 +817,7 @@ export interface RootRouteChildren {
   ApiAgentRoute: typeof ApiAgentRoute
   ApiAnalystsRoute: typeof ApiAnalystsRoute
   ApiAuthStatusRoute: typeof ApiAuthStatusRoute
+  ApiBookOpenRoute: typeof ApiBookOpenRoute
   ApiBooksRoute: typeof ApiBooksRoute
   ApiHissatiProgressRoute: typeof ApiHissatiProgressRoute
   ApiHomeWeatherRoute: typeof ApiHomeWeatherRoute
@@ -804,6 +829,7 @@ export interface RootRouteChildren {
   ApiTodayRoute: typeof ApiTodayRoute
   AppIdRoute: typeof AppIdRoute
   BooksAlhajdaRoute: typeof BooksAlhajdaRoute
+  BooksAlhajdaLegacyRoute: typeof BooksAlhajdaLegacyRoute
   BooksTradingGuideRoute: typeof BooksTradingGuideRoute
   PlayGameRoute: typeof PlayGameRoute
   ProIdRoute: typeof ProIdRoute
@@ -1076,6 +1102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/book-open': {
+      id: '/api/book-open'
+      path: '/api/book-open'
+      fullPath: '/api/book-open'
+      preLoaderRoute: typeof ApiBookOpenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/books': {
       id: '/api/books'
       path: '/api/books'
@@ -1151,6 +1184,13 @@ declare module '@tanstack/react-router' {
       path: '/books/alhajda'
       fullPath: '/books/alhajda'
       preLoaderRoute: typeof BooksAlhajdaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/books_/alhajda-legacy': {
+      id: '/books_/alhajda-legacy'
+      path: '/books/alhajda-legacy'
+      fullPath: '/books/alhajda-legacy'
+      preLoaderRoute: typeof BooksAlhajdaLegacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/books_/trading-guide': {
@@ -1311,6 +1351,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAgentRoute: ApiAgentRoute,
   ApiAnalystsRoute: ApiAnalystsRoute,
   ApiAuthStatusRoute: ApiAuthStatusRoute,
+  ApiBookOpenRoute: ApiBookOpenRoute,
   ApiBooksRoute: ApiBooksRoute,
   ApiHissatiProgressRoute: ApiHissatiProgressRoute,
   ApiHomeWeatherRoute: ApiHomeWeatherRoute,
@@ -1322,6 +1363,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTodayRoute: ApiTodayRoute,
   AppIdRoute: AppIdRoute,
   BooksAlhajdaRoute: BooksAlhajdaRoute,
+  BooksAlhajdaLegacyRoute: BooksAlhajdaLegacyRoute,
   BooksTradingGuideRoute: BooksTradingGuideRoute,
   PlayGameRoute: PlayGameRoute,
   ProIdRoute: ProIdRoute,

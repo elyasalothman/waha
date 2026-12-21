@@ -9,7 +9,6 @@ import { booksBlurb } from "@/lib/books/reading-counts";
 import { t } from "@/lib/i18n";
 import { useAppStore } from "@/store/app-store";
 import { PrivateShelf } from "./private-shelf";
-import { Link } from "@tanstack/react-router";
 import { ContinueReading } from "@/components/continue-reading";
 
 const SECTION_EN: Record<BookUiSection, string> = {
@@ -51,22 +50,27 @@ export function BooksPage() {
         data-curated-book-card="alhajda"
       >
         <p className="text-xs text-primary">
-          {L("الطبعة الرقمية الأولى · أكتوبر 2026", "First digital edition · October 2026")}
+          {L("الطبعة الجديدة · كتاب الهجدة — البداية", "New edition · Alhajda — The Beginning")}
         </p>
         <h2 className="mt-2 font-display text-3xl">الهجدة</h2>
-        <p className="mt-2 text-lg">أسئلة تغيّر ما نراه</p>
+        <p className="mt-2 text-lg">حكمة الناس وتجاربهم</p>
         <p className="mt-3 text-sm leading-relaxed text-muted">
           {L(
-            "ستة فصول في الاختيار والعقل واليقين والطبيعة والعدالة والذاكرة، مع الصور والمراجع وحقوقها. اقرأ داخل واحة، وكبّر الخط، ثم عد إلى موضعك.",
-            "Six Arabic chapters on choice, mind, certainty, nature, justice and memory, with illustrations, references and credits. Read in Waha with adjustable text and a saved reading position.",
+            "البداية وفصل «من لا يرى لا يختار» ووحدات عملية في التعب واليوم والكسب بصدق، مع عهد سبعة أيام. اقرأ داخل واحة، وسيُحفظ آخر موضع وصلت له لتستأنف منه عند عودتك.",
+            "The Beginning, the chapter “Whoever does not see does not choose”, and practical units on weariness, the day, and honest earning, with a seven-day covenant. Read in Waha; your last reading position is saved so you resume where you stopped.",
           )}
         </p>
-        <Link
-          to="/books/alhajda"
+        <a
+          href="/books/alhajda-v2/index.html"
           className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary px-5 py-2 text-sm text-primary-fg"
         >
           {L("افتح كتاب الهجدة", "Read Alhajda")}
-        </Link>
+        </a>
+        <p className="mt-3 text-xs text-muted">
+          <a href="/books/alhajda-legacy" className="underline">
+            {L("الطبعة السابقة محفوظة هنا", "The previous edition is kept here")}
+          </a>
+        </p>
       </section>
 
       {sessionError ? (

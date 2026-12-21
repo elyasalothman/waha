@@ -12,10 +12,35 @@ test("continue reading uses a saved chapter and ignores a book still on the firs
   const hits = continueReading({ getItem: (key) => values.get(key) ?? null });
   assert.deepEqual(
     hits.map((item) => item.href),
-    ["/books/stories/al-dalla", "/books/alhajda"],
+    ["/books/stories/al-dalla", "/books/alhajda-legacy"],
   );
   assert.equal(hits[0]?.detail, "الفصل 3 من 6");
   assert.equal(hits[1]?.title, "الهجدة");
+});
+
+test("continue reading resumes the new Alhajda edition from its scroll ratio", () => {
+  const values = new Map<string, string>([
+    [
+      "alhajdaBookV2Pos",
+      JSON.stringify({ y: 4200, ratio: 0.35, anchor: "s2", savedAt: "2026-12-21T10:00:00.000Z" }),
+    ],
+  ]);
+  const hits = continueReading({ getItem: (key) => values.get(key) ?? null });
+  assert.deepEqual(
+    hits.map((item) => item.href),
+    ["/books/alhajda-v2/index.html"],
+  );
+  assert.equal(hits[0]?.detail, "الكتاب الجديد · قرأت 35٪");
+});
+
+test("a barely opened new edition does not count as continue-reading", () => {
+  const hits = continueReading({
+    getItem: (key) =>
+      key === "alhajdaBookV2Pos"
+        ? JSON.stringify({ y: 40, ratio: 0.01, savedAt: "2026-12-21T10:00:00.000Z" })
+        : null,
+  });
+  assert.deepEqual(hits, []);
 });
 
 test("saved reading uses the shelf and bookmarks, not an unread book", () => {
@@ -27,7 +52,7 @@ test("saved reading uses the shelf and bookmarks, not an unread book", () => {
   const hits = savedReading({ getItem: (key) => values.get(key) ?? null });
   assert.deepEqual(
     hits.map((item) => item.href),
-    ["/books/library/midad-elevator-key", "/books/alhajda"],
+    ["/books/library/midad-elevator-key", "/books/alhajda-legacy"],
   );
 });
 

@@ -38,6 +38,14 @@ function ResumeLink({ item }: { item: ContinueHit }) {
         {body}
       </Link>
     );
+  // Standalone pages (the new Alhajda edition) and the legacy route
+  // (the previous edition) are plain document navigations.
+  if (item.href.endsWith(".html") || item.href === "/books/alhajda-legacy")
+    return (
+      <a href={item.href} className={className}>
+        {body}
+      </a>
+    );
   return (
     <Link to="/books/alhajda" className={className}>
       {body}

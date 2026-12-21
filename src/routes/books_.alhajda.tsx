@@ -1,8 +1,17 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 
 const AlhajdaReader = lazy(() => import("@/apps/books/alhajda-reader"));
+
+/**
+ * كتاب الهجدة الجديد هو وجهة كل روابط الكتاب (قرار إلياس 2026-12-21):
+ * هذا المسار يحوّل مباشرة إلى الطبعة الجديدة الثابتة، والطبعة الأولى
+ * تبقى محفوظة في مسارها الصريح /books/alhajda-legacy.
+ */
 export const Route = createFileRoute("/books_/alhajda")({
+  beforeLoad: () => {
+    throw redirect({ href: "/books/alhajda-v2/index.html", replace: true });
+  },
   component: BookRoute,
   head: () => ({
     links: [

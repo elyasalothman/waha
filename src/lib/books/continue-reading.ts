@@ -58,7 +58,7 @@ export function savedReading(storage: Store): ContinueHit[] {
     push(`/books/library/${book.id}`, book.title, "في رف القراءة على هذا الجهاز");
   }
   const marked: [string, string, string][] = [
-    ["waha:curated:alhajda:edition1", "/books/alhajda", "الهجدة"],
+    ["waha:curated:alhajda:edition1", "/books/alhajda-legacy", "الهجدة"],
     ["waha:curated:trading-guide:20261007", "/books/trading-guide", "دليل المضاربة والتداول في الأسهم الأمريكية"],
   ];
   for (const [key, href, title] of marked) {
@@ -83,7 +83,22 @@ export function continueReading(storage: Store): ContinueHit[] {
   const alhajda = record(storage.getItem("waha:curated:alhajda:edition1"));
   const alhajdaChapter = alhajda ? whole(alhajda.chapter, 40) : null;
   if (alhajda && alhajdaChapter !== null && progressed(alhajda, alhajdaChapter))
-    push("/books/alhajda", "الهجدة", `القسم ${alhajdaChapter + 1}`, savedAt(alhajda));
+    push("/books/alhajda-legacy", "الهجدة", `القسم ${alhajdaChapter + 1}`, savedAt(alhajda));
+  // The new edition is a standalone page whose reader saves a scroll ratio
+  // under its own key; resume lands on that page, which restores the spot.
+  const v2 = record(storage.getItem("alhajdaBookV2Pos"));
+  const v2Ratio =
+    v2 && typeof v2.ratio === "number" && Number.isFinite(v2.ratio) ? v2.ratio : null;
+  const v2Y = v2 && typeof v2.y === "number" && Number.isFinite(v2.y) ? v2.y : 0;
+  if (v2 && ((v2Ratio !== null && v2Ratio > 0.02) || v2Y > 80))
+    push(
+      "/books/alhajda-v2/index.html",
+      "الهجدة",
+      v2Ratio !== null && v2Ratio > 0.02
+        ? `الكتاب الجديد · قرأت ${Math.round(v2Ratio * 100)}٪`
+        : "الكتاب الجديد",
+      savedAt(v2),
+    );
   const guide = record(storage.getItem("waha:curated:trading-guide:20261007"));
   const guideChapter = guide ? whole(guide.chapter, 22) : null;
   if (guide && guideChapter !== null && progressed(guide, guideChapter))

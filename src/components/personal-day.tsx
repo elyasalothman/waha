@@ -17,7 +17,7 @@ import { ExternalLink } from "@/components/external-link";
 import { NewsLive } from "@/components/news-live";
 import { HayatCard } from "@/components/hayat-card";
 import { featureButton } from "@/lib/share-card";
-import { ALHAJDA_READING_KEY } from "@/lib/books/curated";
+const ALHAJDA_V2_POS_KEY = "alhajdaBookV2Pos";
 
 const names: Record<string, string> = {
   prayer: "الصلاة القادمة",
@@ -51,7 +51,7 @@ export function PersonalDay({ userId, interests }: { userId?: string; interests:
   const [now, setNow] = useState<Date | null>(null);
   const [position, setPosition] = useState<ReturnType<typeof validPosition>>(null);
   const [wird, setWird] = useState(0);
-  const [chapter, setChapter] = useState<number | null>(null);
+  const [bookProgress, setBookProgress] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const [editing, setEditing] = useState(false);
   const [drag, setDrag] = useState<string | null>(null);
@@ -66,11 +66,13 @@ export function PersonalDay({ userId, interests }: { userId?: string; interests:
       setWird(
         w?.day === riyadhDay() && Number.isFinite(w.count) ? Math.max(0, Number(w.count)) : 0,
       );
-      const r = read(ALHAJDA_READING_KEY) as { chapter?: number } | null;
-      setChapter(
-        Number.isInteger(r?.chapter) && Number(r?.chapter) >= 0 && Number(r?.chapter) < 11
-          ? Number(r?.chapter)
-          : null,
+      const r = read(ALHAJDA_V2_POS_KEY) as { ratio?: number; y?: number } | null;
+      setBookProgress(
+        typeof r?.ratio === "number" && Number.isFinite(r.ratio) && r.ratio > 0.02
+          ? Math.round(r.ratio * 100)
+          : typeof r?.y === "number" && r.y > 80
+            ? 1
+            : null,
       );
       try {
         setDone(localStorage.getItem("waha-wamda-day") === riyadhDay());
@@ -192,13 +194,13 @@ export function PersonalDay({ userId, interests }: { userId?: string; interests:
     reading: (
       <>
         <p className="mb-3">
-          {chapter === null
+          {bookProgress === null
             ? "كتاب ينتظرك، ولو صفحة كل يوم."
-            : `موضعك المحفوظ في الهجدة · الفصل ${chapter + 1}`}
+            : `موضعك المحفوظ في كتاب الهجدة الجديد · قرأت ${bookProgress}٪`}
         </p>
-        <Link to="/books/alhajda" className={featureButton}>
-          {chapter === null ? "ابدأ القراءة" : "تابع من موضعك"}
-        </Link>
+        <a href="/books/alhajda-v2/index.html" className={featureButton}>
+          {bookProgress === null ? "ابدأ القراءة" : "تابع من موضعك"}
+        </a>
         <ExternalLink href="https://midad.alhajda.com/library" className={featureButton}>
           مكتبة مداد ↗
         </ExternalLink>
@@ -209,9 +211,9 @@ export function PersonalDay({ userId, interests }: { userId?: string; interests:
         <p className="mb-3 leading-7">
           سؤال اليوم: {question} اقرأ فقرة من «الهجدة» وتتبع مصدر حجتها.
         </p>
-        <Link to="/books/alhajda" className={featureButton}>
+        <a href="/books/alhajda-v2/index.html" className={featureButton}>
           اكتشف معرفة اليوم
-        </Link>
+        </a>
         <p className="mt-2 text-xs text-muted">اقتراح قراءة من واحة؛ لا يُنسب إلى موجز مداد.</p>
       </>
     ),

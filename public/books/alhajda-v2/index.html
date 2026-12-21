@@ -62,6 +62,7 @@ aside summary::-webkit-details-marker{display:none}
 
 <div class="wrap">
 <aside><details id="toc"><summary>فهرس الكتاب</summary><ol>
+<li><a href="#welcome">رسالة الترحيب</a></li>
 <li><a href="#cover">الغلاف</a></li>
 <li><a href="#title-page">صفحة العنوان ومن صاحب الكتاب والفهرس</a></li>
 <li><a href="#intro">المقدمة: أصعب ما في الحياة</a></li>
@@ -84,6 +85,13 @@ aside summary::-webkit-details-marker{display:none}
 <p id="prog" style="color:var(--muted);font-size:14px">تقدّم القراءة: 0%</p></details></aside>
 
 <article>
+<section id="welcome" aria-label="رسالة ترحيب">
+<p>بسم الله، أهلًا بك.</p>
+<p>شكرًا لأنك فتحت هذا الكتاب. أعرف أن وقتك غالٍ، وأن بين يديك ألف شيء يناديك، فأن تختار هذه الصفحات فهذا كرم منك لا أنساه، وأسأل الله أن يجعل كل دقيقة تقضيها هنا نفعًا يبقى معك بعد أن تغلقه.</p>
+<p>ماذا تتوقع بإذن الله؟ لا أعدك بكلام جميل يمرّ وينتهي، بل بأسئلة كبيرة تواجهنا كلنا في المال والقرار والحياة، ننظر فيها بصدق وبهدوء، بحكايات حقيقية وأرقام لا تتجمل، حتى تخرج من كل فصل بشيء واحد على الأقل تغيّر في تفكيرك أو قرارك القادم. فإن وجدت في الكتاب ما ينفعك فالحمد لله، وإن وجدت ما تختلف معه فاختلافك يشرّفني، فهذا الكتاب حوار لا خطبة.</p>
+<p>ابدأ من حيث تحب، وتوقف حيث تشبع، وعد متى شئت، فمكانك محفوظ.</p>
+<p>أخوك، إلياس العثمان</p>
+</section>
 <section class="cover" id="cover" aria-label="غلاف الكتاب">
 <p class="kicker">الهجدة</p>
 <h1 style="font-size:clamp(52px,13vw,92px)">البداية</h1>
@@ -370,7 +378,7 @@ aside summary::-webkit-details-marker{display:none}
 </nav>
 </article></div>
 
-<footer>كتاب الهجدة — البداية. يُبنى ويُراجع أكثر من مرة: محتوى ومصادر وترتيب ولغة وتصميم، ومعياره أن يترك في القارئ إدراكًا وعملًا لا إعجابًا عابرًا. النسخة السابقة محفوظة في <a href="https://waha.hajdah.com/books/alhajda">واحة</a>. آخر موضع وصلت له وحجم خطك يُحفظان تلقائيًا على متصفحك، وتستأنف القراءة منه عند عودتك.</footer>
+<footer>كتاب الهجدة — البداية. يُبنى ويُراجع أكثر من مرة: محتوى ومصادر وترتيب ولغة وتصميم، ومعياره أن يترك في القارئ إدراكًا وعملًا لا إعجابًا عابرًا. النسخة السابقة محفوظة في <a href="https://waha.hajdah.com/books/alhajda-legacy">واحة</a>. آخر موضع وصلت له وحجم خطك يُحفظان تلقائيًا على متصفحك، ويُزامَن آخر موضع إلى حسابك في واحة عند تسجيل الدخول، وتستأنف القراءة منه عند عودتك.</footer>
 
 <script>
 let fs=+localStorage.bookFs||20,themes=['','sepia','dark'],ti=+localStorage.bookTheme||0;
@@ -399,4 +407,32 @@ let decisionBox=document.getElementById('decisionBox');try{decisionBox.value=loc
 decisionBox.addEventListener('input',()=>{try{localStorage.setItem('alhajdaDecision',decisionBox.value)}catch(e){}});
 document.querySelectorAll('.binary').forEach(box=>{let key='alhajdaBinary:'+(box.dataset.key||'choice'),result=box.querySelector('.binary-result'),buttons=[...box.querySelectorAll('button')];function choose(btn,save){buttons.forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));if(result)result.textContent=btn.dataset.result||'';if(save)try{localStorage.setItem(key,btn.textContent.trim())}catch(e){}}buttons.forEach(btn=>btn.addEventListener('click',()=>choose(btn,true)));try{let saved=localStorage.getItem(key),found=buttons.find(b=>b.textContent.trim()===saved);if(found)choose(found,false)}catch(e){}});
 let toc=document.getElementById('toc');function tocMode(){toc.open=innerWidth>820}tocMode();addEventListener('resize',tocMode);
+</script>
+<script>
+// Waha sync: the local copy above stays the instant source of truth; this
+// block mirrors it to the shared positions service (ref alhajda:edition2,
+// latest-wins) for signed-in readers and counts this open. Signed out or
+// offline, every call fails silently and local behavior is unchanged.
+(function(){
+var REF='alhajda:edition2',KEY='alhajdaBookV2Pos';
+function local(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+function push(pos){if(!pos)return;try{fetch('/api/positions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'book',ref:REF,position:{y:pos.y||0,ratio:pos.ratio||0,anchor:pos.anchor||''},updatedAt:pos.savedAt||new Date().toISOString()}),keepalive:true}).catch(function(){})}catch(e){}}
+try{fetch('/api/book-open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:REF}),keepalive:true}).catch(function(){})}catch(e){}
+var startY=window.scrollY||0;
+try{fetch('/api/positions',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+if(!d||!Array.isArray(d.positions))return;
+var row=null;for(var i=0;i<d.positions.length;i++){if(d.positions[i].kind==='book'&&d.positions[i].ref===REF){row=d.positions[i];break}}
+if(!row||!row.position)return;
+var loc=local(),locAt=loc&&loc.savedAt?Date.parse(loc.savedAt):0,srvAt=Date.parse(row.updatedAt)||0;
+if(srvAt>=locAt){
+var pos={y:+row.position.y||0,ratio:+row.position.ratio||0,anchor:row.position.anchor||'',savedAt:row.updatedAt};
+try{localStorage.setItem(KEY,JSON.stringify(pos))}catch(e){}
+if(Math.abs((window.scrollY||0)-startY)<50&&pos.y>80){var h=document.documentElement,max=h.scrollHeight-h.clientHeight;scrollTo(0,Math.min(pos.y,pos.ratio*max||pos.y));}
+}else if(loc){push(loc)}
+}).catch(function(){})}catch(e){}
+var lastPush=0,syncTimer;
+addEventListener('scroll',function(){clearTimeout(syncTimer);syncTimer=setTimeout(function(){var now=Date.now();if(now-lastPush<5000)return;lastPush=now;push(local())},1200)},{passive:true});
+addEventListener('pagehide',function(){push(local())});
+document.addEventListener('visibilitychange',function(){if(document.hidden)push(local())});
+})();
 </script></body></html>
