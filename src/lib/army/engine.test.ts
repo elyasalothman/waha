@@ -93,7 +93,7 @@ describe("جيش الواحة — engine", () => {
       s.events.length = 0;
     }
     assert.ok(seen.includes("gate"));
-    assert.equal(s.army.n, 9); // 4 + 5 on the left gate
+    assert.equal(s.army.n, 10); // 4 + 6 on the left gate
   });
 });
 
@@ -197,8 +197,93 @@ describe("جيش الواحة — volley, combo, score, pace", () => {
   });
 });
 
-describe("جيش الواحة — save", () => {
-  it("parses junk safely and clamps values", () => {
+describe("جيش الواحة — tension and enemy kinds", () => {
+  const lvl = (entities: EntitySpec[], length = 300): LevelSpec => ({
+    id: 901,
+    name: "اختبار",
+    length,
+    boss: { hp: 1, slam: 1, every: 3, kind: "chief" },
+    entities,
+  });
+  /** No steering, no volley — the army just runs down the middle. */
+  const idle = (level: LevelSpec) => {
+    const s = createGame(level, BASE);
+    let guard = 0;
+    while (s.phase !== "won" && s.phase !== "lost" && guard++ < 60 * 400) {
+      step(s, 1 / 60);
+      s.events.length = 0;
+    }
+    return s;
+  };
+
+  it("an idle player loses from the very first levels", () => {
+    for (const L of LEVELS.slice(0, 3)) {
+      const s = idle(L);
+      assert.equal(s.phase, "lost", `idle should lose level ${L.id}`);
+      assert.ok(s.army.dist < L.length, `idle should die on the road in level ${L.id}`);
+    }
+  });
+
+  it("the new mechanics are on the track: swift, shield, hunter, shifting gates", () => {
+    const kinds = new Set<string>();
+    let shifting = 0;
+    for (const L of LEVELS) {
+      for (const e of L.entities) {
+        if (e.type === "enemy") kinds.add(e.kind ?? "mob");
+        if (e.type === "gates" && e.shift) shifting++;
+      }
+    }
+    for (const k of ["swift", "shield", "hunter"]) assert.ok(kinds.has(k), `missing ${k}`);
+    assert.ok(shifting >= 5, `only ${shifting} shifting gates`);
+    assert.equal(LEVELS[0].entities.some((e) => e.type === "enemy" && e.kind === "swift"), true);
+  });
+
+  it("swift raiders close the gap much faster than mobs", () => {
+    const run = (kind: "mob" | "swift") => {
+      const s = createGame(lvl([{ type: "enemy", at: 40, count: 500, x: 0, kind }]), BASE);
+      for (let i = 0; i < 60; i++) step(s, 1 / 60);
+      return s.enemies[0].at;
+    };
+    assert.ok(run("swift") < run("mob") - 2.5, "swift should gain several metres in a second");
+  });
+
+  it("shield enemies soak arrow damage: a volley kills far fewer of them", () => {
+    const volleyed = (kind: "mob" | "shield") => {
+      const s = createGame(lvl([{ type: "enemy", at: 35, count: 30, x: 0, kind }]), BASE, { n: 50, stacks: 0 });
+      assert.equal(tryVolley(s), true);
+      return s.enemies[0].count;
+    };
+    assert.equal(volleyed("mob"), 6); // 24 damage
+    assert.equal(volleyed("shield"), 20); // 24 × 0.45 → 10 kills
+  });
+
+  it("hunters drift sideways toward wherever the army stands", () => {
+    const s = createGame(lvl([{ type: "enemy", at: 40, count: 500, x: -3, kind: "hunter" }]), BASE);
+    for (let i = 0; i < 60; i++) {
+      steer(s, 2.5);
+      step(s, 1 / 60);
+    }
+    assert.ok(s.enemies[0].x > -1.2, `hunter x ${s.enemies[0].x} should have tracked right`);
+  });
+
+  it("shifting gates swap sides on a timer, then lock as the army arrives", () => {
+    const s = createGame(
+      lvl([{ type: "gates", at: 60, left: op("+9"), right: op("−3"), shift: 0.5 }]),
+      BASE,
+    );
+    const g = s.gates[0];
+    assert.equal(g.left?.v, 9);
+    for (let i = 0; i < 33; i++) step(s, 1 / 60); // ≈0.55 s: one swap
+    assert.equal(g.left?.v, 3, "sides should have swapped");
+    assert.equal(g.right?.v, 9);
+    s.army.dist = 50; // 10 m out — inside the lock distance
+    const lockedLeft = g.left?.v;
+    for (let i = 0; i < 90; i++) step(s, 1 / 60);
+    assert.equal(g.left?.v, lockedLeft, "no swaps once locked");
+  });
+});
+
+describe("جيش الواحة — save", () => {  it("parses junk safely and clamps values", () => {
     assert.deepEqual(parseSave("{bad"), emptySave());
     const s = parseSave(JSON.stringify({ coins: -5, unlocked: 99, upgrades: { start: 999 } }));
     assert.equal(s.coins, 0);

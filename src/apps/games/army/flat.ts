@@ -205,14 +205,20 @@ export class FlatArmy {
       };
       if (g.left) paint(-1, opLabel(g.left));
       if (g.right) paint(1, opLabel(g.right));
+      if (g.swap > 0) {
+        ctx.fillStyle = "#7c3aed";
+        ctx.font = "800 13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("⇄ تتبدّل", xOf(0), y - 30);
+      }
     }
     for (const e of s.enemies) {
       if (e.dead) continue;
       const y = yOf(e.at);
       if (y < -20 || y > height + 20) continue;
-      ctx.fillStyle = "#9f1239";
+      ctx.fillStyle = e.kind === "swift" ? "#ea580c" : e.kind === "shield" ? "#2563eb" : e.kind === "hunter" ? "#7c3aed" : "#9f1239";
       ctx.beginPath();
-      ctx.arc(xOf(e.x), y, 16, 0, Math.PI * 2);
+      ctx.arc(xOf(e.x), y, e.kind === "shield" ? 20 : e.kind === "swift" ? 13 : 16, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "#fff";
       ctx.font = "700 13px sans-serif";

@@ -24,7 +24,7 @@ import {
   type GameState,
   type Upgrades,
 } from "@/lib/army/engine";
-import { LEVELS, isGood, opLabel, type GateOp, type LevelSpec } from "@/lib/army/levels";
+import { LEVELS, isGood, opLabel, type EnemyKind, type GateOp, type LevelSpec } from "@/lib/army/levels";
 import type { ArmyAudio } from "./audio";
 import { buzz } from "./haptics";
 import {
@@ -51,6 +51,16 @@ const ARROWS = 260;
 const SEG = 30;
 const SEGS = 9;
 const fmt = (n: number) => Math.max(0, Math.round(n)).toString();
+
+/** Per-kind enemy tint (multiplied into the instance colour) and body scale:
+ * swift burn orange and small, shields are big steel-blue, hunters violet. */
+const ENEMY_RGB: Record<EnemyKind, [number, number, number]> = {
+  mob: [1, 1, 1],
+  swift: [1, 0.58, 0.26],
+  shield: [0.58, 0.72, 0.98],
+  hunter: [0.82, 0.45, 1],
+};
+const ENEMY_SCALE: Record<EnemyKind, number> = { mob: 1.15, swift: 0.98, shield: 1.5, hunter: 1.24 };
 
 type Particle = { x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; max: number; size: number; r: number; g: number; b: number; grav: number };
 
@@ -140,6 +150,7 @@ type GateVis = {
   panels: { side: -1 | 1; mesh: THREE.Mesh; glow: THREE.Mesh; op?: GateOp; canvas: HTMLCanvasElement; tex: THREE.CanvasTexture }[];
   fx: number;
   picked?: -1 | 1;
+  shift?: boolean;
   grow?: { value: number; pulse: number };
 };
 type BowVis = { id: number; group: THREE.Group; taken: number };
@@ -571,7 +582,7 @@ export class ArmyRenderer {
       }
       addPillars(g, gt.left && gt.right ? [-4.75, 0, 4.75] : xs);
       this.level.add(g);
-      this.gates.push({ id: gt.id, group: g, panels, fx: 0 });
+      this.gates.push({ id: gt.id, group: g, panels, fx: 0, shift: gt.swap > 0 });
     }
     for (const w of s.grows) {
       const g = new THREE.Group();
@@ -874,6 +885,23 @@ export class ArmyRenderer {
             buzz(e.good ? "light" : "medium");
           }
           if (!e.good) this.shake = Math.max(this.shake, 0.35);
+          break;
+        }
+        case "gateShift": {
+          // a shifting gate swapped its sides: repaint both panels from the
+          // live state and flash a violet burst so the swap reads clearly
+          const gv = this.gates.find((g) => g.id === e.id);
+          const gt = s.gates.find((g) => g.id === e.id);
+          if (gv && gt) {
+            for (const p of gv.panels) {
+              const o = p.side < 0 ? gt.left : gt.right;
+              if (!o) continue;
+              p.op = o;
+              drawGate(p.canvas, opLabel(o), isGood(o) ? "good" : "bad");
+              p.tex.needsUpdate = true;
+            }
+            this.glow.burst(0, 2.4, gv.group.position.z, 16, 0xb78bff, 4.5, 0.7, 0.6, 3, 4);
+          }
           break;
         }
         case "grow": {
@@ -1231,7 +1259,7 @@ export class ArmyRenderer {
         const fight = s.clashWith === e.id ? Math.sin(t * 20 + i) * 0.12 : 0;
         this.dummy.position.set(x, (marching ? Math.abs(Math.sin(ph)) * 0.07 : 0) + Math.abs(fight), z);
         this.dummy.rotation.set(fight, Math.PI, 0);
-        this.dummy.scale.setScalar(1.15);
+        this.dummy.scale.setScalar(ENEMY_SCALE[e.kind]);
         this.dummy.updateMatrix();
         this.enemyBody.setMatrixAt(ei, this.dummy.matrix);
         const swing = marching ? Math.sin(ph) * 0.6 : 0;
@@ -1247,10 +1275,14 @@ export class ArmyRenderer {
         if (si < VISIBLE_CAP + ENEMY_CAP) this.shadows.setMatrixAt(si++, this.dummy.matrix);
         ei++;
       }
-      if (fx && Math.abs(fx.flash - fx.applied) > 0.03) {
-        this.fxColor.setRGB(1, 1 - 0.55 * fx.flash, 1 - 0.78 * fx.flash);
+      // paint the group: kind tint, with the hit flash eating the green/blue
+      // channels exactly as the plain white flash did for mobs
+      {
+        const base = ENEMY_RGB[e.kind];
+        const f = fx ? fx.flash : 0;
+        this.fxColor.setRGB(base[0], base[1] * (1 - 0.55 * f), base[2] * (1 - 0.78 * f));
         for (let j = groupStart; j < ei; j++) this.enemyBody.setColorAt(j, this.fxColor);
-        fx.applied = fx.flash;
+        if (fx) fx.applied = fx.flash;
         enemyColorDirty = true;
       }
       // label
@@ -1324,7 +1356,9 @@ export class ArmyRenderer {
       const dz = g.group.position.z - this.camera.position.z;
       g.group.visible = dz < 10 && dz > -200;
       for (const p of g.panels) {
-        const pulse = 1 + Math.sin(t * 4 + g.id) * 0.03 + (g.grow ? g.grow.pulse * 0.12 : 0);
+        // shifting gates throb fast — a visible countdown to the next swap
+        const rate = g.shift && g.fx === 0 ? 10 : 4;
+        const pulse = 1 + Math.sin(t * rate + g.id) * (g.shift ? 0.05 : 0.03) + (g.grow ? g.grow.pulse * 0.12 : 0);
         p.mesh.scale.set(pulse, pulse, 1);
         (p.glow.material as THREE.MeshBasicMaterial).opacity = 0.65 + Math.sin(t * 5 + g.id) * 0.25;
       }

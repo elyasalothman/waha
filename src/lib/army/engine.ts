@@ -2,13 +2,20 @@
  * جيش الواحة — pure, deterministic simulation. No DOM, no three.js.
  * The renderer reads `state` each frame and drains `events`.
  */
-import { ARMY_CAP, applyOp, isGood, type BossSpec, type EntitySpec, type GateOp, type LevelSpec, type Side } from "./levels.ts";
+import { ARMY_CAP, applyOp, isGood, type BossSpec, type EnemyKind, type EntitySpec, type GateOp, type LevelSpec, type Side } from "./levels.ts";
 
 export const LANE = 5; // half width in metres
 export const RUN_SPEED = 13;
 export const RANGE = 30;
 export const VISIBLE_CAP = 260;
 export const BOSS_GAP = 17; // boss stands this far beyond the stop line
+
+/** How fast each enemy kind marches toward the army (m/s). */
+export const MARCH: Record<EnemyKind, number> = { mob: 3.2, swift: 6.8, shield: 2.6, hunter: 3.8 };
+/** Sideways tracking speed of a hunter (m/s) — it walks toward the army's x. */
+export const HUNTER_DRIFT = 2.4;
+/** Fraction of arrow/volley damage an armoured (shield) enemy takes. */
+export const SHIELD_RANGED = 0.45;
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 const SPACING = 0.42;
@@ -32,7 +39,7 @@ export function squeeze(n: number, armyX: number): number {
 }
 
 export function maxArmyX(n: number): number {
-  return Math.max(1.4, LANE - 0.45 - formationRadius(n) * 0.8);
+  return Math.max(1.4, LANE - 0.45 - formationRadius(n) * 0.6);
 }
 
 export function fireBand(side: Side): [number, number] {
@@ -42,9 +49,9 @@ export function fireBand(side: Side): [number, number] {
 
 export type Upgrades = { start: number; rate: number; income: number };
 
-export type RtGate = { id: number; at: number; left?: GateOp; right?: GateOp; used: boolean; picked?: -1 | 1 };
+export type RtGate = { id: number; at: number; left?: GateOp; right?: GateOp; used: boolean; picked?: -1 | 1; swap: number; swapT: number };
 export type RtGrow = { id: number; at: number; side: -1 | 1; value: number; hp: number; acc: number; max: number; used: boolean };
-export type RtEnemy = { id: number; at: number; count: number; start: number; x: number; awake: boolean; dead: boolean };
+export type RtEnemy = { id: number; at: number; count: number; start: number; x: number; kind: EnemyKind; awake: boolean; dead: boolean };
 export type RtBow = { id: number; at: number; side: Side; taken: boolean };
 export type RtFire = { id: number; at: number; side: Side; len: number; done: boolean };
 export type HazardKind = "blade" | "wall" | "pit";
@@ -52,6 +59,7 @@ export type RtHazard = { id: number; at: number; side: Side; kind: HazardKind; d
 
 export type GameEvent =
   | { t: "gate"; id: number; side: -1 | 1; good: boolean; before: number; after: number }
+  | { t: "gateShift"; id: number }
   | { t: "grow"; id: number; value: number }
   | { t: "growHit"; id: number; value: number }
   | { t: "enemyKilled"; id: number; n: number }
@@ -119,13 +127,13 @@ export function createGame(level: LevelSpec, u: Upgrades, carry?: { n: number; s
   const hazards: RtHazard[] = [];
   for (const e of level.entities as EntitySpec[]) {
     id++;
-    if (e.type === "gates") gates.push({ id, at: e.at, left: e.left, right: e.right, used: false });
+    if (e.type === "gates") gates.push({ id, at: e.at, left: e.left, right: e.right, used: false, swap: e.shift ?? 0, swapT: 0 });
     else if (e.type === "gate")
-      gates.push({ id, at: e.at, [e.side < 0 ? "left" : "right"]: e.op, used: false } as RtGate);
+      gates.push({ id, at: e.at, [e.side < 0 ? "left" : "right"]: e.op, used: false, swap: 0, swapT: 0 } as RtGate);
     else if (e.type === "grow")
       grows.push({ id, at: e.at, side: e.side, value: e.start, hp: e.hp, acc: 0, max: e.max, used: false });
     else if (e.type === "enemy")
-      enemies.push({ id, at: e.at, count: e.count, start: e.count, x: e.x, awake: false, dead: false });
+      enemies.push({ id, at: e.at, count: e.count, start: e.count, x: e.x, kind: e.kind ?? "mob", awake: false, dead: false });
     else if (e.type === "bow") bows.push({ id, at: e.at, side: e.side, taken: false });
     else if (e.type === "fire") fires.push({ id, at: e.at, side: e.side, len: e.len, done: false });
     else if (e.type === "blade" || e.type === "wall" || e.type === "pit")
@@ -230,11 +238,35 @@ export function step(s: GameState, dt: number) {
   a.targetX = Math.max(-maxX, Math.min(maxX, a.targetX));
   a.x += (a.targetX - a.x) * Math.min(1, dt * 12);
 
-  // enemies wake and march
+  // enemies wake and march — each kind at its own speed; hunters also track
   for (const e of s.enemies) {
     if (e.dead) continue;
     if (!e.awake && e.at - a.dist < 46) e.awake = true;
-    if (e.awake && s.clashWith !== e.id && s.phase === "run") e.at -= 3.2 * dt;
+    if (e.awake && s.clashWith !== e.id && s.phase === "run") {
+      e.at -= MARCH[e.kind] * dt;
+      if (e.kind === "hunter") {
+        const dx = a.x - e.x;
+        const stepX = Math.max(-HUNTER_DRIFT * dt, Math.min(HUNTER_DRIFT * dt, dx));
+        e.x = Math.max(-3.6, Math.min(3.6, e.x + stepX));
+      }
+    }
+  }
+
+  // shifting gates swap their two sides on a timer while they approach —
+  // but lock once the army is close (14 m), so the final choice is readable
+  // and a well-timed run is never robbed at the crossing instant
+  for (const g of s.gates) {
+    if (g.used || g.swap <= 0 || !g.left || !g.right) continue;
+    const ahead = g.at - a.dist;
+    if (ahead <= 14 || ahead > 70) continue;
+    g.swapT += dt;
+    if (g.swapT >= g.swap) {
+      g.swapT -= g.swap;
+      const l = g.left;
+      g.left = g.right;
+      g.right = l;
+      s.events.push({ t: "gateShift", id: g.id });
+    }
   }
 
   // movement
@@ -474,7 +506,8 @@ function shoot(s: GameState, dt: number) {
   const shots = Math.floor(s.shotAcc);
   if (shots <= 0) return;
   s.shotAcc -= shots;
-  const dmg = shots * damagePerShot(s);
+  let dmg = shots * damagePerShot(s);
+  if (target.kind === "enemy" && (target.ref as RtEnemy).kind === "shield") dmg *= SHIELD_RANGED;
   s.events.push({ t: "shoot", n: shots, tx: target.x, tdist: target.dist, kind: target.kind });
   if (target.kind === "enemy") {
     const e = target.ref as RtEnemy;
@@ -529,7 +562,8 @@ export function tryVolley(s: GameState): boolean {
   if (s.volleyCd > 0 || s.phase === "won" || s.phase === "lost") return false;
   const target = pickTarget(s, RANGE + 10);
   if (!target) return false;
-  const dmg = volleyDamage(s);
+  let dmg = volleyDamage(s);
+  if (target.kind === "enemy" && (target.ref as RtEnemy).kind === "shield") dmg *= SHIELD_RANGED;
   s.volleyCd = VOLLEY_CD;
   s.events.push({ t: "volley", n: Math.ceil(dmg), tx: target.x, tdist: target.dist, kind: target.kind });
   if (target.kind === "enemy") {
@@ -595,7 +629,9 @@ export function autopilot(s: GameState, skill = 1): number {
     const score = (op: GateOp | undefined, side: -1 | 1) => {
       if (!op) return -1;
       const after = applyOp(a.n, op);
-      if (skill >= 1) return after * sideSurvival(s, side, g.at, g.at + 30);
+      // hazards just before the gate count too: you cross them already
+      // standing on the side you are committing to
+      if (skill >= 1) return after * sideSurvival(s, side, g.at - 24, g.at + 30);
       return after;
     };
     const l = score(g.left, -1);
