@@ -11,5 +11,10 @@
         { "key": "Cache-Control", "value": "public, max-age=86400" }
       ]
     }
+  ],
+  "redirects": [
+    { "source": "/book-v3", "destination": "/books/alhajda-v2/", "permanent": true },
+    { "source": "/book-v3/:path*", "destination": "/books/alhajda-v2/", "permanent": true },
+    { "source": "/app", "destination": "/", "permanent": false }
   ]
 }
