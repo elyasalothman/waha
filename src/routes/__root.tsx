@@ -6,15 +6,17 @@ import { NativeDeepLink } from "@/components/native-deep-link";
 import { Shell } from "@/components/layout/shell";
 import { useAppStore } from "@/store/app-store";
 import { PwaRegistration } from "@/components/pwa-registration";
+import { cfWebAnalyticsScript, ga4Script } from "@/lib/analytics";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "واحة · Waha";
 const PWA_NAME = "واحة";
 
-// Cloudflare Web Analytics (free, cookie-less). Loads only on the production host.
-const cfWebAnalytics =
-  // Reports go via alhajda.com's /cdn-cgi/rum (CORS allows waha.hajdah.com); direct cloudflareinsights.com was blocked by CORS.
-  '(function(){if(location.hostname!=="waha.hajdah.com")return;var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",\'{"token":"225785b6d91548eba8ce3b39fd3d14af","spa":true,"send":{"to":"https://alhajda.com/cdn-cgi/rum"}}\');document.head.appendChild(s);})();';
+// Visitor measurement (Cloudflare Web Analytics + GA4) — config lives in
+// src/lib/analytics.ts. Cloudflare is free and cookie-less; GA4 activates
+// automatically once its measurement ID is pasted there.
+const cfWebAnalytics = cfWebAnalyticsScript();
+const ga4Analytics = ga4Script();
 
 const CANONICAL_ORIGIN = "https://waha.hajdah.com";
 
@@ -83,6 +85,9 @@ function RootDocument() {
         <HeadContent />
         <SelfCanonical />
         <script dangerouslySetInnerHTML={{ __html: cfWebAnalytics }} />
+        {ga4Analytics ? (
+          <script dangerouslySetInnerHTML={{ __html: ga4Analytics }} />
+        ) : null}
       </head>
       <body className="bg-bg text-fg">
         <PwaRegistration />
